@@ -1,0 +1,1 @@
+export { default as MicroAppContainer } from './MicroAppContainer.vue'

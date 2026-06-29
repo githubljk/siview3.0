@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(yarn run:*)",
+      "Bash(echo \"exit: $?\")",
+      "Bash(ls:*)",
+      "Bash(grep:*)",
+      "Bash(npm run:*)"
+    ]
+  }
+}

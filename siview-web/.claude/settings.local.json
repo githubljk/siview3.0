@@ -1,0 +1,32 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run:*)",
+      "Bash(vue-tsc --noEmit)",
+      "Bash(npx vue-tsc:*)",
+      "Bash(npx eslint:*)",
+      "Bash(find src:*)",
+      "Bash(sed:*)",
+      "Bash(git add:*)",
+      "Bash(git commit -m ':*)",
+      "Bash(jobs -l)",
+      "Bash(kill %1)",
+      "Bash(npx tsc:*)",
+      "Bash(git:*)",
+      "Bash(ls:*)",
+      "Bash(yarn run:*)",
+      "Bash(yarn vue-tsc:*)",
+      "Bash(find . -name \"*.tsbuildinfo\" -delete)",
+      "Read(//Users/lijiangkun/.claude/plugins/cache/claude-plugins-official/superpowers/6.0.2/skills/subagent-driven-development/scripts/**)",
+      "Read(//Users/lijiangkun/.claude/plugins/cache/claude-plugins-official/superpowers/6.0.2/skills/subagent-driven-development/**)",
+      "Bash(mkdir -p ../.git/sdd/snapshots/T4)",
+      "Bash(cp main/siview-center/src/plugins/micro-frontend/config.ts ../.git/sdd/snapshots/T4/config.ts.before)",
+      "Bash(grep -rn \"unloadApplication\\\\|addGlobalUncaughtErrorHandler\" /Users/lijiangkun/Documents/code/siview3.0/SiView/siview-web/main/siview-center/node_modules/qiankun/es/*.d.ts)",
+      "Bash(tee /tmp/tsc-output.txt)",
+      "Bash(mkdir -p ../.git/sdd/snapshots/T6)",
+      "Bash(cp main/siview-center/src/plugins/micro-frontend/registerApps.ts ../.git/sdd/snapshots/T6/registerApps.ts.before)",
+      "Read(//Users/lijiangkun/Documents/code/siview3.0/SiView/siview-web/$\\(git rev-parse --git-path sdd\\)/**)",
+      "Bash([ -f package.json ])"
+    ]
+  }
+}

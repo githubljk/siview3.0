@@ -1,0 +1,58 @@
+{
+  "compilerOptions": {
+    /*项目*/
+    "incremental": true,
+    /*语言与环境*/
+    "target": "ESNext",
+    "useDefineForClassFields": true,
+    "jsx": "preserve",
+    /*模块*/
+    "module": "ESNext",
+    "moduleResolution": "Node",
+    "resolveJsonModule": true,
+    /*JavaScript支持*/
+    "allowJs": true,
+    "checkJs": true,
+    /*散发*/
+    "importHelpers": true,
+    "sourceMap": true,
+    "noEmit": true,
+    /*互操作约束*/
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "allowSyntheticDefaultImports": true,
+    "forceConsistentCasingInFileNames": true,
+    /*类型检查*/
+    "strict": true,
+    "strictFunctionTypes": false,
+    "experimentalDecorators": true,
+    "noImplicitAny": false,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    /*完整性*/
+    "skipLibCheck": true,
+    /**向后兼容性*/
+    // "suppressImplicitAnyIndexErrors": true,
+    "lib": ["dom", "esnext"],
+    "types": [
+      "vite/client"
+      // "naive-ui/volar"
+    ],
+    "typeRoots": ["./node_modules/@types/", "./typings"],
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"],
+      "/#/*": ["typings/*"]
+    }
+  },
+  "include": [
+    "src",
+    "src/**/*.vue",
+    "src/**/*.ts",
+    "src/**/*.d.ts",
+    "src/**/*.tsx",
+    "typings",
+    "build",
+  ],
+  "exclude": ["node_modules", "dist", "**/*.js"]
+}

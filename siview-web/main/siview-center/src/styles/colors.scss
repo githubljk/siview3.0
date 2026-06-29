@@ -1,0 +1,54 @@
+$blue-main: #2681ff;
+$blue-1: colorpalette($blue-main, 1);
+$blue-2: colorpalette($blue-main, 2);
+$blue-3: colorpalette($blue-main, 3);
+$blue-4: colorpalette($blue-main, 4);
+$blue-5: colorpalette($blue-main, 5);
+$blue-6: $blue-main;
+$blue-7: colorpalette($blue-main, 7);
+$blue-8: colorpalette($blue-main, 8);
+$blue-9: colorpalette($blue-main, 9);
+$blue-10: colorpalette($blue-main, 10);
+
+$red-main: #f15532;
+$red-1: colorpalette($red-main, 1);
+$red-2: colorpalette($red-main, 2);
+$red-3: colorpalette($red-main, 3);
+$red-4: colorpalette($red-main, 4);
+$red-5: colorpalette($red-main, 5);
+$red-6: $red-main;
+$red-7: colorpalette($red-main, 7);
+$red-8: colorpalette($red-main, 8);
+$red-9: colorpalette($red-main, 9);
+$red-10: colorpalette($red-main, 10);
+
+$green-main: #50e3c2;
+$green-1: colorpalette($green-main, 1);
+$green-2: colorpalette($green-main, 2);
+$green-3: colorpalette($green-main, 3);
+$green-4: colorpalette($green-main, 4);
+$green-5: colorpalette($green-main, 5);
+$green-6: $green-main;
+$green-7: colorpalette($green-main, 7);
+$green-8: colorpalette($green-main, 8);
+$green-9: colorpalette($green-main, 9);
+$green-10: colorpalette($green-main, 10);
+
+$warn-main: #f27a24;
+$warn-1: colorpalette($warn-main, 1);
+$warn-2: colorpalette($warn-main, 2);
+$warn-3: colorpalette($warn-main, 3);
+$warn-4: colorpalette($warn-main, 4);
+$warn-5: colorpalette($warn-main, 5);
+$warn-6: $warn-main;
+$warn-7: colorpalette($warn-main, 7);
+$warn-8: colorpalette($warn-main, 8);
+$warn-9: colorpalette($warn-main, 9);
+$warn-10: colorpalette($warn-main, 10);
+
+$preset-colors: (
+  red: $red-main,
+  warn: $warn-main,
+  green: $green-main,
+  blue: $blue-main,
+);

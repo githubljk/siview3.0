@@ -1,0 +1,1 @@
+export { createMicroAppGuard } from './microAppGuard'

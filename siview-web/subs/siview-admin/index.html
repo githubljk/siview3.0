@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>物联网设备管理平台</title>
+    <!-- qiankun 环境检测：在脚本执行前设置标志 -->
+    <script>
+      // 检测是否被 qiankun 加载
+      // 方式1: 检查 URL 是否来自不同的 origin（qiankun 通过 fetch 加载）
+      // 方式2: 检查是否有 qiankun 特定的查询参数
+      // 方式3: 检查当前页面是否已经存在 qiankun 相关的全局变量
+      (function() {
+        // 如果当前页面已经在 qiankun 容器中运行
+        if (window.__POWERED_BY_QIANKUN__) return;
+
+        // 如果父窗口有 qiankun 标志，说明我们被 qiankun 加载
+        if (window.parent && window.parent !== window && window.parent.__POWERED_BY_QIANKUN__) {
+          window.__POWERED_BY_QIANKUN__ = true;
+          console.log('[子应用-HTML] 从父窗口检测到 qiankun 环境');
+          return;
+        }
+
+        // 检查是否通过 qiankun 的方式被加载
+        // 当 qiankun fetch HTML 时，会设置特殊的请求头或环境
+        // 这里我们通过检查 performance API 来判断
+        try {
+          const entries = performance.getEntriesByType('resource');
+          const currentScript = document.currentScript;
+          if (currentScript) {
+            // 如果脚本是从不同的 origin 加载的，可能是 qiankun 环境
+            // 这个检测方式在跨域情况下有效
+          }
+        } catch (e) {
+          // Performance API 可能不可用
+        }
+
+        console.log('[子应用-HTML] 环境检测完成，等待 main.ts 初始化');
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <!-- 主入口脚本 - vite-plugin-qiankun 会转换为动态 import -->
+    <!-- 使用相对路径，在 qiankun 环境下会基于 __INJECTED_PUBLIC_PATH_BY_QIANKUN__ 解析   i am sub-->
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

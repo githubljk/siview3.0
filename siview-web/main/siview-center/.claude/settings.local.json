@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install:*)",
+      "Bash(npm run:*)",
+      "Bash(curl -s http://172.16.101.100:8003/)",
+      "Bash(git add:*)",
+      "Bash(git commit -m 'docs: add microapp menu transfer design spec:*)",
+      "Bash(git commit -m 'docs: update microapp menu transfer design spec based on actual architecture:*)",
+      "Bash(git commit -m 'docs: add subapp fullscreen display design spec:*)",
+      "Bash(npx vue-tsc:*)",
+      "Bash(npx tsc:*)",
+      "Bash(git commit -m ':*)",
+      "Bash(git commit -m 'docs: add subapp-use-base-menu design spec:*)",
+      "Bash(git commit -m 'docs: add subapp-use-base-menu implementation plan:*)",
+      "Bash(vue-tsc --noEmit)",
+      "Bash(npm test:*)",
+      "Bash(git commit -m 'fix\\(BaseLayout\\): ensure full width for sub-app fullscreen display:*)",
+      "Bash(git commit -m 'fix: improve reactive tracking for isShowingMicroApp and add debug logs:*)",
+      "Bash(git commit -m 'fix: prevent activeAppKey from being reset during navigation:*)",
+      "Bash(git commit -m 'fix: remove setActiveApp from MicroAppContainer - router guard is the authority:*)",
+      "Bash(git commit -m 'fix: remove setActiveApp from lifecycle afterMount - router guard handles this:*)",
+      "Bash(ls:*)",
+      "Bash(chmod +x /Users/lijiangkun/Documents/code/siview3.0/SiView/siview-web/main/siview-center/deploy/deploy.sh)",
+      "Bash(yarn build:*)"
+    ]
+  }
+}

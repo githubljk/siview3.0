@@ -1,0 +1,83 @@
+import { http } from '@/utils/http/axios'
+import type { LoginParams, LoginResponse } from '/#/type/login'
+import type { User } from '/#/type/user'
+import type { App } from '/#/type/system/app'
+/**
+ * @description: 用户登录
+ */
+export async function login(
+  params: OptionalPick<LoginParams, 'username' | 'password', 'code' | 'uuid'>
+) {
+  return http.request<LoginResponse>(
+    {
+      url: `/login`,
+      method: 'POST',
+      data: params,
+    },
+    {
+      withToken: false,
+    }
+  )
+}
+
+/**
+ * @description: 用户登出
+ */
+export function logout() {
+  return http.request({
+    url: `/logout`,
+    method: 'POST',
+  })
+}
+
+/**
+ * @description: 获取用户中心令牌
+ */
+export function getUserToken() {
+  return http.request<{ accessToken: string }>(
+    {
+      url: `/user/token`,
+      method: 'POST',
+    },
+    {
+      withToken: false,
+    }
+  )
+}
+
+/**
+ * @description: 获取用户中心令牌
+ */
+export function getSiviewToken() {
+  return http.request<{ accessToken: string }>(
+    {
+      url: `/sium/center/token`,
+      method: 'POST',
+    },
+    {
+      withToken: false,
+    }
+  )
+}
+
+
+/**
+ * @description: 获取当前用户信息
+ */
+export function getUserInfo() {
+  return http.request<User>({
+    url: '/user/info',
+    method: 'GET',
+  })
+}
+
+
+/**
+ * @description: 获取当前用户拥有的应用列表
+ */
+export function getUserApps() {
+  return http.request<App[]>({
+    url: '/user/apps',
+    method: 'GET',
+  })
+}

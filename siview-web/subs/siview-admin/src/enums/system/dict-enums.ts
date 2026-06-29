@@ -1,0 +1,16 @@
+export enum DictTypeEnum {
+  PROJECT_ROLE_TYPE = 'project_role_type',
+  PROJECT_PROGRESS_TYPE = 'project_progress_type',
+  PROJECT_PROGRESS_STATUS = 'project_progress_status',
+  ADMIN_ROUTE_NAME = 'admin_route_name',
+  UNIT = 'unit',
+  STATUS = 'status',
+  IS_DEFAULT = 'is_default',
+  APP_SUBSCRIPTION_PERMISSION = 'app_subscription_permission',
+  BOOLEAN = 'boolean_type',
+  APP_TYPE = 'app_type',
+  APP_FRAME = 'app_frame',
+  APP_METHOD_TYPE = 'app_method_type',
+  APP_HTTP_METHOD = 'app_http_method',
+  WEBSOCKET_URL = 'websocket_url',
+}
