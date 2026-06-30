@@ -126,10 +126,15 @@ async function handleConfirm() {
 
   loading.value = true
   try {
-    await setBranchDevelopers(props.appKey, props.branchKey, selectedUserNames.value)
+    const response = await setBranchDevelopers(props.appKey, props.branchKey, selectedUserNames.value)
+    if(response.success){
     window.$message?.success('开发人员分配成功')
     emit('update:visible', false)
     emit('submit', true)
+    }else{
+       window.$message?.error('开发人员分配失败')
+    }
+
   } catch (error) {
     console.error('开发人员分配失败:', error)
     window.$message?.error('开发人员分配失败')

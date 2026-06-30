@@ -124,7 +124,7 @@ export const useUserStore = defineStore({
       //   });
     },
     setUserInfo(userInfo?: User) {
-      debugger
+
       this.userInfo = userInfo
     },
     markUserInfoUpdated() {

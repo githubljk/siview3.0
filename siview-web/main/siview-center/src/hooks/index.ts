@@ -21,3 +21,6 @@ export * from './core/useUserInfo'
 
 // // micro-app
 export * from './micro-app'
+
+// app
+export * from './app'

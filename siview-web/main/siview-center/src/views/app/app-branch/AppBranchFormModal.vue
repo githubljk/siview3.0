@@ -28,11 +28,7 @@
               filterable
               style="width: 100%"
             />
-            <NInput
-              v-else
-              :value="appName || appKey"
-              disabled
-            />
+            <NInput v-else :value="appName || appKey" disabled />
           </NFormItem>
         </NGridItem>
 
@@ -61,7 +57,10 @@
 
         <NGridItem :span="2">
           <NFormItem label="入口地址" path="url">
-            <NInput v-model:value="formValue.url" placeholder="请输入入口URL，如 http://localhost:3001" />
+            <NInput
+              v-model:value="formValue.url"
+              placeholder="请输入入口URL，如 http://localhost:3001"
+            />
           </NFormItem>
         </NGridItem>
 
@@ -78,7 +77,10 @@
 
         <NGridItem>
           <NFormItem label="可见性">
-            <NRadioGroup v-model:value="formValue.visibility" @update:value="handleVisibilityChange">
+            <NRadioGroup
+              v-model:value="formValue.visibility"
+              @update:value="handleVisibilityChange"
+            >
               <NSpace>
                 <NRadio :value="0">公开</NRadio>
                 <NRadio :value="1">私有</NRadio>
@@ -133,19 +135,53 @@
             />
           </NFormItem>
         </NGridItem>
+
+        <NGridItem :span="2" v-if="isEdit && initialData?.id">
+          <NFormItem label="预览图">
+            <div class="preview-wrap">
+              <div class="preview-box" @click="handlePreviewClick">
+                <img v-if="previewUrl" :src="previewUrl" alt="分支预览图" class="preview-img" />
+                <span v-else class="preview-placeholder">点击上传预览图</span>
+              </div>
+              <NButton size="small" :loading="previewUploading" @click="handlePreviewClick">
+                {{ previewUrl ? '更换预览图' : '上传预览图' }}
+              </NButton>
+              <input
+                ref="previewInputRef"
+                type="file"
+                :accept="BRANCH_PREVIEW.ACCEPT"
+                class="preview-input"
+                @change="handlePreviewChange"
+              />
+            </div>
+          </NFormItem>
+        </NGridItem>
       </NGrid>
     </NForm>
   </CommonModal>
 </template>
 
 <script setup lang="ts">
-import { NForm, NFormItem, NInput, NInputNumber, NGrid, NGridItem, NRadioGroup, NRadio, NSpace, NSelect } from 'naive-ui'
+import {
+  NForm,
+  NFormItem,
+  NInput,
+  NInputNumber,
+  NGrid,
+  NGridItem,
+  NRadioGroup,
+  NRadio,
+  NSpace,
+  NSelect,
+} from 'naive-ui'
 import { CommonModal } from '@/components/common'
 import { insertAppBranch, updateAppBranch } from '@/api/system/app-branch'
 import { listAllUser } from '@/api/system/user'
 import type { AppBranchVO } from '/#/type/system/app'
 import type { User } from '/#/type/system/user'
 import type { FormInst, FormRules } from 'naive-ui'
+import { useBranchPreview } from '@/hooks'
+import { BRANCH_PREVIEW } from '@/enums'
 
 interface Props {
   visible: boolean
@@ -167,6 +203,42 @@ interface Emits {
 
 const props = defineProps<Props>()
 const emit = defineEmits<Emits>()
+
+/** 预览图 hook（仅编辑模式使用） */
+const { previewUrlMap, loadPreview, uploadPreview } = useBranchPreview()
+const previewUploading = ref(false)
+const previewInputRef = ref<HTMLInputElement | null>(null)
+
+/** 当前编辑分支的预览图缓存 key */
+const previewKey = computed(() =>
+  props.initialData?.id ? `${props.appKey}-${props.initialData.id}` : ''
+)
+/** 当前预览图 URL */
+const previewUrl = computed(() =>
+  previewKey.value ? previewUrlMap.value[previewKey.value] : undefined
+)
+
+/** 触发文件选择 */
+function handlePreviewClick() {
+  previewInputRef.value?.click()
+}
+
+/** 文件选择回调 */
+async function handlePreviewChange(e: Event) {
+  const input = e.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file || !props.initialData?.id) {
+    input.value = ''
+    return
+  }
+  previewUploading.value = true
+  try {
+    await uploadPreview(props.appKey, props.initialData.id, file)
+  } finally {
+    previewUploading.value = false
+    input.value = ''
+  }
+}
 
 const formRef = ref<FormInst | null>(null)
 const loading = ref(false)
@@ -205,9 +277,7 @@ async function loadUserList() {
 }
 
 const rules: FormRules = {
-  appKey: [
-    { required: true, message: '请选择应用', trigger: 'change' },
-  ],
+  appKey: [{ required: true, message: '请选择应用', trigger: 'change' }],
   branchKey: [
     { required: true, message: '请输入分支标识', trigger: 'blur' },
     {
@@ -216,12 +286,8 @@ const rules: FormRules = {
       trigger: 'blur',
     },
   ],
-  branchName: [
-    { required: true, message: '请输入分支名称', trigger: 'blur' },
-  ],
-  url: [
-    { required: true, message: '请输入入口URL', trigger: 'blur' },
-  ],
+  branchName: [{ required: true, message: '请输入分支名称', trigger: 'blur' }],
+  url: [{ required: true, message: '请输入入口URL', trigger: 'blur' }],
 }
 
 function handleVisibilityChange(value: number) {
@@ -283,11 +349,10 @@ async function handleConfirm() {
       await updateAppBranch(props.appKey, submitData)
       window.$message?.success('修改成功')
     } else {
-      const response= await insertAppBranch(submitAppKey, submitData)
-      debugger
-      if(!response.success){
-         window.$message?.error('新增失败')
-        return 
+      const response = await insertAppBranch(submitAppKey, submitData)
+      if (!response.success) {
+        window.$message?.error('新增失败')
+        return
       }
       window.$message?.success('新增成功')
     }
@@ -314,12 +379,48 @@ function handleVisibleUpdate(value: boolean) {
 
 watch(
   () => props.visible,
-  (newVal) => {
+  newVal => {
     if (newVal) {
       loadUserList()
       initFormData()
+      // 编辑模式：加载已有预览图
+      if (props.mode === 'edit' && props.initialData?.id) {
+        loadPreview(props.appKey, props.initialData.id)
+      }
     }
   },
   { immediate: true }
 )
 </script>
+
+<style scoped>
+.preview-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.preview-box {
+  width: 160px;
+  height: 90px;
+  border: 1px dashed #d9d9d9;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background: #fafafa;
+}
+.preview-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.preview-placeholder {
+  font-size: 12px;
+  color: #999;
+}
+.preview-input {
+  display: none;
+}
+</style>

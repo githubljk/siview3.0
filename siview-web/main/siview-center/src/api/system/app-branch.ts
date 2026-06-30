@@ -3,6 +3,7 @@ import { http } from "@/utils/http/axios";
 import { appendUrlQueryParams } from "@/utils/url";
 
 const PREFIX = "/siview/platform/app";
+// const PREFIX = "/siview/platform/branch"
 
 /**
  * @description: 获取分支详情
@@ -69,24 +70,30 @@ export function getAppBranchListByAppKey(appKey: string) {
 }
 
 /**
- * @description: 获取分支预览图
+ * @description: 获取分支预览图（无图时静默，不弹错误）
  */
-export function getBranchPreview(appKey: string, branchId: string) {
-  return http.request<Blob>({
-    url: `${PREFIX}/${appKey}/branch/${branchId}/preview`,
-    method: "GET",
-    responseType: "blob",
-  });
+export function getBranchPreview(appKey: string, branchId: string | number) {
+  return http.request<Blob>(
+    {
+      url: `/siview/platform/branch/${appKey}/${branchId}/preview`,
+      method: "GET",
+      responseType: "blob",
+    },
+    {
+      showErrorMessage: false,
+    }
+  );
 }
 
 /**
  * @description: 上传分支预览图
  */
-export function uploadBranchPreview(appKey: string, branchId: string, file: File) {
+export function uploadBranchPreview(appKey: string, branchId: string | number, file: File) {
   const formData = new FormData();
   formData.append("file", file);
+  debugger
   return http.request<boolean>({
-    url: `${PREFIX}/${appKey}/branch/${branchId}/preview`,
+    url: `/siview/platform/branch/${appKey}/${branchId}/preview`,
     method: "POST",
     data: formData,
     headers: {
@@ -100,7 +107,7 @@ export function uploadBranchPreview(appKey: string, branchId: string, file: File
  */
 export function setBranchDevelopers(appKey: string, branchId: string, developers: string[]) {
   return http.request<boolean>({
-    url: `${PREFIX}/${appKey}/branch/${branchId}/developers`,
+    url: `/siview/platform/branch/${appKey}/${branchId}/developers`,
     method: "POST",
     data: developers,
   });

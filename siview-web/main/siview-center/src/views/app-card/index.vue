@@ -23,6 +23,15 @@
             @mouseleave="resetTilt(index)"
           >
             <div class="card-inner" :style="getTiltStyle(index)">
+              <!-- 预览图背景层 -->
+              <div
+                v-if="cardPreviewUrl(item)"
+                class="card-preview-bg"
+                :style="{ backgroundImage: `url(${cardPreviewUrl(item)})` }"
+              >
+                <div class="card-preview-mask" />
+              </div>
+
               <!-- 图标 -->
               <div class="card-icon">
                 <NIcon size="28"><AppstoreOutlined /></NIcon>
@@ -92,6 +101,7 @@
 import { NIcon, NSpin, NEmpty, NButton } from 'naive-ui'
 import { AppstoreOutlined } from '@vicons/antd'
 import { useUserStore } from '@/store/modules/user'
+import { useBranchPreview } from '@/hooks'
 import { loadOnClick } from '@/plugins/micro-frontend/microAppService'
 import { AppBranchTypeEnum } from '@/enums'
 import { AppKeyEnum } from '@/enums'
@@ -109,6 +119,7 @@ interface CardItem {
   appKey: string
   appName: string
   branchId: string
+  branchDbId: string
   branchName: string
   isMain: number
   url: string
@@ -124,6 +135,7 @@ interface CardItem {
 // ============================================
 
 const userStore = useUserStore()
+const { previewUrlMap, loadPreview, disposeAll } = useBranchPreview()
 
 // ============================================
 // 状态
@@ -160,6 +172,7 @@ const cardList = computed<CardItem[]>(() => {
         appKey: app.appKey,
         appName: app.appName,
         branchId: branch.branchKey,
+        branchDbId: String(branch.id ?? ''),
         branchName: branch.branchName || branch.branchKey,
         isMain: branch.isMain ?? 0,
         url: branch.url!,
@@ -173,6 +186,12 @@ const cardList = computed<CardItem[]>(() => {
   }
   return list
 })
+
+/** 当前卡片预览图 URL */
+function cardPreviewUrl(item: CardItem): string | undefined {
+  if (!item.appKey || !item.branchDbId) return undefined
+  return previewUrlMap.value[`${item.appKey}-${item.branchDbId}`]
+}
 
 // ============================================
 // 轮播逻辑
@@ -381,6 +400,12 @@ async function loadApps(): Promise<void> {
   loading.value = true
   try {
     await userStore.requestUserApps()
+    // 拉取各分支预览图（无图静默）
+    await Promise.all(
+      cardList.value
+        .filter(item => item.appKey && item.branchDbId)
+        .map(item => loadPreview(item.appKey, item.branchDbId))
+    )
   } catch (error) {
     console.error('[应用卡片] 加载应用列表失败:', error)
     window.$message?.error('加载应用列表失败')
@@ -409,6 +434,7 @@ onMounted(async () => {
 
 onUnmounted(() => {
   stopAutoPlay()
+  disposeAll()
   document.removeEventListener('keydown', onKeyDown)
   document.removeEventListener('touchstart', onTouchStart)
   document.removeEventListener('touchend', onTouchEnd)
@@ -555,6 +581,7 @@ kbd {
    ========================================== */
 
 .card-inner {
+  position: relative;
   width: 100%;
   height: 100%;
   background: var(--card-bg, #ffffff);
@@ -592,6 +619,43 @@ kbd {
 
 :root:not(.light) .carousel-item:hover .card-inner {
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+}
+
+/* 预览图背景层 */
+.card-preview-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  border-radius: 16px;
+  z-index: 0;
+}
+
+.card-preview-mask {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  /* 明色主题渐变遮罩，保证文字可读 */
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0.85) 100%
+  );
+}
+
+:root:not(.light) .card-preview-mask {
+  /* 暗色主题渐变遮罩 */
+  background: linear-gradient(
+    180deg,
+    rgba(30, 30, 46, 0.55) 0%,
+    rgba(30, 30, 46, 0.88) 100%
+  );
+}
+
+/* 有预览图时，卡片内容上浮到遮罩之上 */
+.card-inner:has(.card-preview-bg) > *:not(.card-preview-bg) {
+  position: relative;
+  z-index: 1;
 }
 
 /* ==========================================

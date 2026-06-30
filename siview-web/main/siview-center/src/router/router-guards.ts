@@ -29,7 +29,6 @@ function getChildAppKey(path: string): string | null {
 
 async function loadMenuAndRoutes(router: Router) {
   const { needUpdateUserInfo, requestUserInfo } = useUserInfo();
-  debugger
 
   await Promise.all([
     unref(needUpdateUserInfo) ? requestUserInfo() : Promise.resolve(),

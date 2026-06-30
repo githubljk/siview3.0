@@ -22,7 +22,11 @@
       "Bash(git commit -m 'fix: remove setActiveApp from lifecycle afterMount - router guard handles this:*)",
       "Bash(ls:*)",
       "Bash(chmod +x /Users/lijiangkun/Documents/code/siview3.0/SiView/siview-web/main/siview-center/deploy/deploy.sh)",
-      "Bash(yarn build:*)"
+      "Bash(yarn build:*)",
+      "Bash(git -C /Users/lijiangkun/Documents/code/siview3.0/SiView/siview-web/main/siview-center rev-parse --abbrev-ref HEAD)",
+      "Bash(git -C /Users/lijiangkun/Documents/code/siview3.0/SiView/siview-web/main/siview-center log --oneline -1)",
+      "Bash($SKILL_DIR/scripts/task-brief:*)",
+      "Bash(echo \"EXIT_CODE=$?\")"
     ]
   }
 }
