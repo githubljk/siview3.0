@@ -16,6 +16,7 @@ export interface IAsyncRouteState {
   menuOptions: any[]
   toUpdateMenus: boolean
   firstRoutePath: string | null
+  rawMenuData: Partial<Menu>[]
 }
 
 export const useAsyncRouteStore = defineStore({
@@ -28,6 +29,7 @@ export const useAsyncRouteStore = defineStore({
     menuOptions: [],
     toUpdateMenus: true,
     firstRoutePath: null,
+    rawMenuData: [],
   }),
   getters: {
     getHost(): string {
@@ -45,6 +47,10 @@ export const useAsyncRouteStore = defineStore({
     },
     getMenuTree(): MenuTree[] {
       return this.menuTree || []
+    },
+    // 判断后端菜单数据
+    hasRawMenus(): boolean {
+      return this.rawMenuData.length > 0
     },
     getMenuOptions(): any[] {
       return this.menuOptions || []
@@ -97,6 +103,9 @@ export const useAsyncRouteStore = defineStore({
       console.log('getMenuTree API 返回', res)
       const { data } = res
       console.log('菜单数据', data)
+      // 备份原始菜单数据，用于判断是否显示系统管理按钮等
+      this.rawMenuData = (data || []) as Partial<Menu>[]
+
 
       // 检查权限 - 在 qiankun 环境下允许空菜单
       if (isEmpty(data)) {
@@ -151,6 +160,10 @@ export const useAsyncRouteStore = defineStore({
         提示: optionCount < afterIconCount ? '部分菜单因 visible=1(隐藏) 未出现在侧边栏' : '数量一致',
         菜单选项: options,
       })
+
+      // 菜单数据需要划分显示，分别是项目管理页面左侧菜单，项目详情页面左侧菜单
+
+      // 总菜单数据
       this.setMenuOptions(options)
 
       return menuTree
@@ -273,6 +286,7 @@ export const useAsyncRouteStore = defineStore({
       this.setMenuTree([])
       this.setMenuOptions([])
       this.firstRoutePath = null
+      this.rawMenuData = []
       this.gotoUpdateMenu()
     },
     isLeaf(name: string) {

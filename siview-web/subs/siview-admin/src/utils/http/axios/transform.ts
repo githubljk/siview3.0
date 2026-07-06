@@ -5,11 +5,13 @@ import { isString, isUrl } from '@/utils/is'
 import { setObjToUrlParams } from '@/utils/url'
 import { createAccessTokenKey } from '@/utils/token'
 import { ResultEnum, RequestEnum, HttpStatusEnum, ErrorMessageEnum, AppKeyEnum } from '@/enums'
+import { PROJECT_CORE_API_PATH, PROJECT_SIGN_HEADER } from '@/enums/project/project-core-enums'
 import { joinTimestamp, formatRequestDate } from './util'
 import { ForbiddenRoute, UnauthorizedRoute, jumpRoute, toLoginPage } from '@/router'
 import { assign, omit } from 'lodash-es'
 import { useGlobSetting } from '@/hooks'
 import { useSubAppInfoStoreWithOut } from '@/store/modules/subAppInfo'
+import { useProjectCoreStoreWithOut } from '@/store/modules/project-core'
 import { createStorage } from '@/utils/storage'
 
 const Storage = createStorage({ storage: localStorage })
@@ -128,6 +130,18 @@ const transform: AxiosTransform = {
           : token
       }
     }
+
+    // 项目核心请求自动注入项目标识头（X-Project-Sign）
+    if (url.includes(PROJECT_CORE_API_PATH)) {
+      const projectSign = useProjectCoreStoreWithOut().getProjectSign
+      if (projectSign) {
+        const headers = (config as CreateAxiosOptions).headers
+        if (headers) {
+          headers[PROJECT_SIGN_HEADER] = projectSign
+        }
+      }
+    }
+
     return config
   },
 
@@ -143,7 +157,8 @@ const transform: AxiosTransform = {
    */
   responseInterceptorsCatch: (error: any) => {
     // console.error('ResponseInterceptorsCatch', error.response);
-    handleHttpError(error.response)
+    const showErrorMessage = error?.config?.requestOptions?.showErrorMessage !== false
+    handleHttpError(error.response, showErrorMessage)
   },
 
   /**
@@ -223,12 +238,13 @@ const transform: AxiosTransform = {
   },
 }
 
-function handleHttpError(res: AxiosResponse) {
+function handleHttpError(res: AxiosResponse, showErrorMessage = true) {
   const { status } = res
   if (HttpStatusEnum.SUCCESS === status) return
   let message = ''
 
   console.error('HTTP Error Details:', {
+    res,
     status,
     url: res.config?.url,
     method: res.config?.method,
@@ -256,7 +272,7 @@ function handleHttpError(res: AxiosResponse) {
   } else if (HttpStatusEnum.TIMEOUT === status) {
     message = ErrorMessageEnum.TIMEOUT
   }
-  if (message) window.$message.error(message)
+  if (message && showErrorMessage) window.$message.error(message)
 }
 
 /**

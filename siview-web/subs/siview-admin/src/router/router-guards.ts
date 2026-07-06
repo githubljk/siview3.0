@@ -9,13 +9,13 @@ import { AppKeyEnum } from '@/enums'
 // 子应用信息 store
 import { useSubAppInfoStoreWithOut, } from '@/store/modules/subAppInfo'
 
+import { DEFAULT_ROUTE_PREFIX, PROJECT_ADMIN_ROOT_ROUTE_NAME } from './constant'
+
 /**
  * 子应用路由前缀
  * - qiankun 环境：使用基座下发的路由前缀（空字符串，由 activeRule 控制）
  * - 独立运行：使用默认前缀 /siview-base/siview-admin
  */
-const DEFAULT_ROUTE_PREFIX = `/${AppKeyEnum.SIVIEW_BASE}/${AppKeyEnum.SIVIEW_ADMIN}`
-export const SUB_APP_ROOT_ROUTE_NAME = 'sub-app-root'
 
 /**
  * 加载菜单和路由
@@ -30,13 +30,13 @@ async function loadMenuAndRoutes(router: Router) {
   //   unref(needUpdateUserInfo) ? requestUserInfo() : Promise.resolve(),
   //   unref(needUpdateUserList) ? requestUserList() : Promise.resolve()
   // ])
+  // alert(0)
 
   // 再加载菜单和路由
   return loadRoutes(router, routeStore)
 }
 
 async function loadRoutes(router: Router, routeStore: ReturnType<typeof useAsyncRouteStoreWithOut>) {
-
   if (!routeStore.getToUpdateMenus) {
     console.log('[子应用] 菜单已加载，跳过')
     return null
@@ -44,17 +44,17 @@ async function loadRoutes(router: Router, routeStore: ReturnType<typeof useAsync
 
   console.log('[子应用] 开始请求菜单...')
   const routes = await routeStore.requestRoutes()
-  console.log('[子应用] 动态路由生成完成', routes)
+  console.log('[子应用] 动态路由生成完成1111', routes, isEmpty(routes))
 
   if (!isEmpty(routes)) {
     // 移除 sub-app-root（空壳），用包含动态子路由的新版本替换
-    router.removeRoute(SUB_APP_ROOT_ROUTE_NAME)
+    router.removeRoute(PROJECT_ADMIN_ROOT_ROUTE_NAME)
 
     // 重新注册 sub-app-root，包含动态子路由
     router.addRoute({
-      path: '/',
-      name: SUB_APP_ROOT_ROUTE_NAME,
-      component: () => import('@/layout/BaseLayout.vue'),
+      path: '/project-admin',
+      name: PROJECT_ADMIN_ROOT_ROUTE_NAME,
+      component: () => import('@/layout/project-admin/BaseLayout.vue'),
       children: routes as RouteRecordRaw[],
     } as RouteRecordRaw)
 
@@ -182,7 +182,6 @@ export function createRouterGuards(router: Router) {
         console.warn('[子应用路由守卫] 无 token 状态下未匹配路由，回到根路径兜底:', to.path)
         return { path: '/', replace: true }
       }
-
       return true
     }
 
@@ -199,7 +198,6 @@ export function createRouterGuards(router: Router) {
     if (whiteList.includes(to.name as string)) {
       return true
     }
-
     // // 4. 加载菜单
     if (routeStore.getToUpdateMenus) {
       try {

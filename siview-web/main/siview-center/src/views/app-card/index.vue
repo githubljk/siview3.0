@@ -635,27 +635,51 @@ kbd {
   position: absolute;
   inset: 0;
   border-radius: 16px;
-  /* 明色主题渐变遮罩，保证文字可读 */
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.55) 0%,
-    rgba(255, 255, 255, 0.85) 100%
-  );
+  /* 黑色半透明遮罩 + 磨砂玻璃模糊，保证白色文字可读 */
+  background: rgba(156, 210, 235, 0.1);
+  backdrop-filter: blur(1px);
+  -webkit-backdrop-filter: blur(1px);
 }
 
 :root:not(.light) .card-preview-mask {
-  /* 暗色主题渐变遮罩 */
-  background: linear-gradient(
-    180deg,
-    rgba(30, 30, 46, 0.55) 0%,
-    rgba(30, 30, 46, 0.88) 100%
-  );
+  /* 暗色主题同样使用深色遮罩 */
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
 }
 
 /* 有预览图时，卡片内容上浮到遮罩之上 */
 .card-inner:has(.card-preview-bg) > *:not(.card-preview-bg) {
   position: relative;
   z-index: 1;
+}
+
+/* 有预览图时，文字统一改为纯白，保证在深色遮罩上可读 */
+.card-inner:has(.card-preview-bg) .card-title,
+.card-inner:has(.card-preview-bg) .card-appkey,
+.card-inner:has(.card-preview-bg) .card-subtitle,
+.card-inner:has(.card-preview-bg) .card-url,
+.card-inner:has(.card-preview-bg) .card-footer,
+.card-inner:has(.card-preview-bg) .card-icon {
+  color: #fff;
+}
+
+/* 暗色模式下同样保持白色文字 */
+:root:not(.light) .card-inner:has(.card-preview-bg) .card-title,
+:root:not(.light) .card-inner:has(.card-preview-bg) .card-appkey,
+:root:not(.light) .card-inner:has(.card-preview-bg) .card-subtitle,
+:root:not(.light) .card-inner:has(.card-preview-bg) .card-url,
+:root:not(.light) .card-inner:has(.card-preview-bg) .card-footer,
+:root:not(.light) .card-inner:has(.card-preview-bg) .card-icon {
+  color: #fff;
+}
+
+/* 有预览图时，标签使用半透明白底，保持白字可读 */
+.card-inner:has(.card-preview-bg) .tag-green,
+.card-inner:has(.card-preview-bg) .tag-blue,
+.card-inner:has(.card-preview-bg) .tag-gray {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
 }
 
 /* ==========================================

@@ -555,7 +555,6 @@ export async function loadOnClick(params: LoadOnClickParams): Promise<void> {
     const baseToken = getBaseToken()
     const appToken = await getAppToken(appKey)
     const props = buildMicroAppProps(app, baseToken, appToken)
-    debugger
 
     silentPushUrl(targetPath)
     await registerOrReplace(cardKey, appKey, entryUrl, props)

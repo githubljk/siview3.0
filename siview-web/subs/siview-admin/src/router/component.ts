@@ -8,6 +8,10 @@ const ServerErrorPage = () => import('@/views/exception/500.vue')
 
 const ProjectCardPage = () => import('@/views/project-card/index.vue')
 
+const ProjectCorePage = () => import('@/layout/project-core/BaseLayout.vue')
+
+// const ProjectRolePage = () => import('@/layout/project-core/BaseLayout.vue')
+// const ProjectNodePage = () => import('@/layout/project-core/BaseLayout.vue')
 // const MainLayout = () => import('@/layout/MainLayout.vue');
 // const AppLayout = () => import('@/layout/AppLayout.vue');
 // const AdminLayout = () => import('@/layout/AdminLayout.vue');
@@ -27,7 +31,10 @@ export {
   NotFoundErrorPage,
   ServerErrorPage,
   LoginPage,
-  ProjectCardPage
+  ProjectCardPage,
+  ProjectCorePage,
+  // ProjectRolePage,
+  // ProjectNodePage
   // MainLayout,
   // AdminLayout,
   // AppLayout,

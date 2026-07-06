@@ -91,7 +91,6 @@ export function getBranchPreview(appKey: string, branchId: string | number) {
 export function uploadBranchPreview(appKey: string, branchId: string | number, file: File) {
   const formData = new FormData();
   formData.append("file", file);
-  debugger
   return http.request<boolean>({
     url: `/siview/platform/branch/${appKey}/${branchId}/preview`,
     method: "POST",

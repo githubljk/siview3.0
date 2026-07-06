@@ -1,11 +1,18 @@
 {
   "permissions": {
     "allow": [
-      "Bash(yarn run:*)",
-      "Bash(echo \"exit: $?\")",
-      "Bash(ls:*)",
-      "Bash(grep:*)",
-      "Bash(npm run:*)"
+      "Read(//Users/lijiangkun/.claude/plugins/cache/claude-plugins-official/superpowers/6.0.3/skills/subagent-driven-development/scripts/**)",
+      "Read(//Users/lijiangkun/.claude/plugins/cache/claude-plugins-official/superpowers/6.0.3/skills/subagent-driven-development/**)",
+      "Bash(/Users/lijiangkun/.claude/plugins/cache/claude-plugins-official/superpowers/6.0.3/skills/subagent-driven-development/scripts/task-brief:*)",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\(json.dumps\\(d.get\\('scripts',{}\\),indent=2\\)\\); print\\('--- vicon ---'\\); dep={**d.get\\('dependencies',{}\\),**d.get\\('devDependencies',{}\\)}; print\\('vue:',dep.get\\('vue'\\)\\); print\\('@vicons/ionicons5:',dep.get\\('@vicons/ionicons5'\\)\\); print\\('naive-ui:',dep.get\\('naive-ui'\\)\\); print\\('pkgManager: pnpm-lock?', __import__\\('os'\\).path.exists\\('pnpm-lock.yaml'\\)\\)\")",
+      "Bash(npx vue-tsc:*)",
+      "Read(//Users/lijiangkun/Documents/code/siview3.0/SiView/siview-web/node_modules/.bin/**)",
+      "Read(//Users/lijiangkun/Documents/code/siview3.0/SiView/siview-web/**)",
+      "Bash(ls /Users/lijiangkun/.claude/plugins/cache/claude-plugins-official/superpowers/6.0.3/skills/subagent-driven-development/*.md)",
+      "Bash(npx vite:*)",
+      "Bash(echo \"EXIT: $?\")",
+      "Bash(node:*)",
+      "Bash(ls:*)"
     ]
   }
 }

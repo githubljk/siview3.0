@@ -14,8 +14,11 @@ export interface ProjectRole {
   /** 权限标识列表 */
   permissionSigns?: string[]
 
-  /** 用户ID列表 */
-  userIds?: number[]
+  /** 用户名列表 */
+  userNames?: string[]
+
+  /** 节点ID列表 */
+  nodeIds?: number[]
 
   /** 状态 */
   status?: number

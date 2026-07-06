@@ -90,8 +90,8 @@ import type { Menu } from '/#/type/system/menu'
 import type { MenuAppTab } from '@/enums/system/menu-enums'
 import type { SelectOption } from 'naive-ui'
 import { UNCLASSIFIED_MENU_LABEL } from '@/enums/system/menu-enums'
-import {useDict} from '@/hooks'
-import {DictTypeEnum} from '@/enums'
+import { useDict } from '@/hooks'
+import { DictTypeEnum } from '@/enums'
 
 const loading = ref(false)
 const loadingApps = ref(false)
@@ -110,10 +110,9 @@ const searchForm = reactive({
   status: undefined as number | undefined,
 })
 
+const { createOptions } = useDict(DictTypeEnum.SYS_MENU_TYPE_ENUM)
 
-const {createOptions} = useDict(DictTypeEnum.SYS_MENU_TYPE_ENUM)
-
-const getMenuTypeOptions = computed(() =>createOptions(DictTypeEnum.SYS_MENU_TYPE_ENUM) )
+const getMenuTypeOptions = computed(() => createOptions(DictTypeEnum.SYS_MENU_TYPE_ENUM))
 // const menuTypeFilterOptions = [
 //   { label: '目录', value: 0 },
 //   { label: '菜单', value: 1 },
@@ -385,7 +384,7 @@ function collectAllIds(nodes: Menu[]): number[] {
 
 function openAddModal(parentId?: number) {
   modalMode.value = 'add'
-  modalInitialData.value = parentId ? { parentId } as Menu : undefined
+  modalInitialData.value = parentId ? ({ parentId } as Menu) : undefined
   showModal.value = true
 }
 
@@ -425,10 +424,12 @@ async function handleDelete(id?: number) {
       window.$message?.warning('请先删除子菜单')
       return
     }
-    const { success } = await deleteMenu(id)
+    const { success, message } = await deleteMenu(id)
     if (success) {
       window.$message?.success('删除成功')
       loadData()
+    } else {
+      window.$message?.error(message || '删除失败')
     }
   } catch (error) {
     console.error('删除失败:', error)

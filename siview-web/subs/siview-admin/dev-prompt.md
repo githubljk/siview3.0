@@ -1,10 +1,10 @@
-# 开发需求
+# 开发项目预览图功能
 
-## 读取 /Users/lijiangkun/Documents/code/siview3.0/SiView/siview-web/subs/siview-admin/project-role.md文件，里面包含是后端接口，用于前端页面功能开发调用。
+## 后段接口参考文件：/Users/lijiangkun/Documents/code/siview3.0/SiView/siview-web/subs/siview-admin/backend-api.md
 
-# 开发功能
+## 后段接口代码位置：/Users/lijiangkun/Documents/code/siview3.0/SiView/siview-web/subs/siview-admin/src/api/project/project-info.ts
 
-**项目角色**
+## 前端UI页面：/Users/lijiangkun/Documents/code/siview3.0/SiView/siview-web/subs/siview-admin/src/views/project/project
 
 # 代码开发规范
 

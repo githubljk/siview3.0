@@ -2,7 +2,7 @@
   <!-- 全局 Loading 组件 -->
   <GlobalLoading />
   <!-- Naive UI 全局配置提供者 -->
-  <NConfigProvider :theme="currentTheme" :theme-overrides="themeOverrides">
+  <NConfigProvider :theme="currentTheme" :theme-overrides="themeOverrides" :locale="zhCN" :date-locale="dateZhCN">
     <!-- 加载条提供者 -->
     <NLoadingBarProvider>
       <LoadingContent />
@@ -31,6 +31,8 @@ import {
   NLoadingBarProvider,
   darkTheme,
   lightTheme,
+  zhCN,
+  dateZhCN,
 } from 'naive-ui'
 import { useThemeStore } from '@/store/modules/theme'
 import darkThemeOverrides from '@/themes/dark'

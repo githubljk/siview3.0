@@ -81,6 +81,8 @@ async function createAppInstance(props?: any): Promise<ReturnType<typeof createA
   pinia = piniaStore
   app.use(pinia)
 
+  // alert('init')
+
 
   // 初始化子应用信息（从基座下发的 props）
   // 必须在 setupRouter 之前，因为路由预加载需要 appKey 构建路径前缀

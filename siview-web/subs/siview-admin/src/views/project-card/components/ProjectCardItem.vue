@@ -11,6 +11,9 @@
     <!-- 顶部色条 -->
     <div class="card-color-bar"></div>
 
+    <!-- 背景预览图层 -->
+    <div v-if="bgImageUrl" class="card-bg" :style="{ backgroundImage: `url(${bgImageUrl})` }"></div>
+
     <!-- 卡片头部 -->
     <div class="card-header">
       <div class="card-title-row">
@@ -82,6 +85,7 @@
 <script setup lang="ts">
 import type { ProjectInfo } from '/#/type/project'
 import { TASK_STATUS_TAG_TYPE, TASK_STATUS_LABEL, StatusEnum } from '@/enums'
+import { getProjectPreviewImage } from '@/api/project-admin/project-info'
 
 /** 7 种霓虹色系 */
 const COLOR_THEMES = ['gold', 'cyan', 'green', 'purple', 'orange', 'blue', 'pink'] as const
@@ -123,6 +127,44 @@ const glowStyle = computed(() => {
     opacity: 0.08,
     background: `radial-gradient(circle at ${(mouseX.value + 1) * 50}% ${(mouseY.value + 1) * 50}%, var(--neon-color), transparent 60%)`,
   }
+})
+
+/** 背景预览图：拉取并转为 objectURL，无图时不渲染背景层 */
+const bgImageUrl = ref('')
+const bgFetchGen = ref(0)
+
+function clearBgUrl() {
+  if (bgImageUrl.value) {
+    URL.revokeObjectURL(bgImageUrl.value)
+    bgImageUrl.value = ''
+  }
+}
+
+async function fetchBgImage(sign?: string) {
+  const gen = ++bgFetchGen.value
+  clearBgUrl()
+  if (!sign) return
+  try {
+    const blob = await getProjectPreviewImage(sign)
+    if (gen !== bgFetchGen.value) return
+    if (blob && blob.size > 0) {
+      bgImageUrl.value = URL.createObjectURL(blob)
+    }
+  } catch {
+    if (gen !== bgFetchGen.value) return
+    clearBgUrl()
+  }
+}
+
+watch(
+  () => props.project.sign,
+  sign => fetchBgImage(sign),
+  { immediate: true }
+)
+
+onBeforeUnmount(() => {
+  bgFetchGen.value++
+  clearBgUrl()
 })
 
 /** 鼠标移动处理 3D 倾斜 */
@@ -264,11 +306,27 @@ onMounted(() => {
 }
 
 /* ========= 卡片内容层级 ========= */
+.card-color-bar,
 .card-header,
 .card-body,
 .card-footer {
   position: relative;
   z-index: 1;
+}
+
+/* ========= 背景预览图层 ========= */
+.card-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  z-index: 0;
+}
+.card-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.8);
 }
 
 /* ========= 悬浮效果（transform 由 JS tiltStyle 控制） ========= */

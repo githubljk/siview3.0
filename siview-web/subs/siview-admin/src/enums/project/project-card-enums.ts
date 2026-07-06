@@ -5,6 +5,3 @@ export enum ProjectCardLayoutEnum {
   /** 列表布局 */
   LIST = 'list',
 }
-
-/** 项目卡片每页默认数量 */
-export const PROJECT_CARD_PAGE_SIZE = 12

@@ -22,7 +22,7 @@
       </div>
       <div class="header-right">
         <!-- 跳转按钮：后端菜单有数据时才显示 -->
-        <NButton v-if="hasMenuData" quaternary class="goto-btn" @click="handleGoToProject">
+        <NButton v-if="hasMenuData" quaternary class="goto-btn" @click="handleGoToProjectAdmin">
           <template #icon>
             <svg
               viewBox="0 0 24 24"
@@ -73,56 +73,6 @@
       </div>
     </header>
 
-    <!-- 搜索区域 -->
-    <section class="search-section">
-      <div class="search-box">
-        <svg
-          class="search-icon"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"
-          />
-        </svg>
-        <input
-          v-model="searchKeyword"
-          type="text"
-          class="search-input"
-          placeholder="搜索项目名称..."
-          @input="handleSearchInput"
-          @keyup.enter="handleSearch"
-        />
-        <NButton
-          v-if="searchKeyword"
-          quaternary
-          circle
-          size="small"
-          class="search-clear"
-          @click="handleReset"
-        >
-          <template #icon>
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              class="icon-svg"
-            >
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </template>
-        </NButton>
-      </div>
-      <div class="search-stats">
-        共 <strong>{{ total }}</strong> 个项目
-      </div>
-    </section>
-
     <!-- 项目卡片列表 -->
     <section class="card-section">
       <NSpin :show="loading">
@@ -145,41 +95,32 @@
               />
             </svg>
           </div>
-          <p class="empty-text">{{ searchKeyword ? '未找到匹配的项目' : '暂无项目数据' }}</p>
-          <NButton v-if="searchKeyword" type="primary" @click="handleReset">清除搜索</NButton>
+          <p class="empty-text">暂无项目数据</p>
         </div>
       </NSpin>
-    </section>
-
-    <!-- 分页 -->
-    <section v-if="total > pageSize" class="pagination-section">
-      <NPagination
-        v-model:page="pageNum"
-        :page-size="pageSize"
-        :page-count="pageCount"
-        @update:page="handlePageChange"
-      />
     </section>
   </div>
 </template>
 
 <script setup lang="ts">
-import { NButton, NSpin, NPagination } from 'naive-ui'
+import { NButton, NSpin } from 'naive-ui'
 import { useRouter } from 'vue-router'
 import ProjectCardItem from './components/ProjectCardItem.vue'
 import { UserDropdown } from '@/layout/components/UserDropdown'
 import { useProjectCard } from '@/hooks/project/useProjectCard'
 import { useThemeStore } from '@/store/modules/theme'
-import { useMicroAppRoute } from '@/hooks/micro-app/useMicroAppRoute'
 import { useAsyncRouteStoreWithOut } from '@/store/modules/asyncRoute'
 import { useSubAppInfoStoreWithOut } from '@/store/modules/subAppInfo'
+import { useProjectCore } from '@/hooks/project/useProjectCore'
 import type { ProjectInfo } from '/#/type/project'
+import { ProjectDetailRoute } from '@/router'
+import { PROJECT_ADMIN_ROOT_ROUTE_NAME } from '@/router/constant'
 
 const router = useRouter()
 const themeStore = useThemeStore()
 const asyncRouteStore = useAsyncRouteStoreWithOut()
 const subAppInfoStore = useSubAppInfoStoreWithOut()
-const { buildFullPath } = useMicroAppRoute()
+const { setProjectSign } = useProjectCore()
 
 const isDark = computed(() => themeStore.isDark)
 function toggleTheme() {
@@ -197,40 +138,18 @@ function handleGoToHomePage() {
 }
 
 /** 后端菜单是否有数据，控制跳转按钮的显示 */
-const hasMenuData = computed(() => asyncRouteStore.getMenuTree.length > 0)
-
-/**
- * 构建路由路径（去除应用前缀，使用相对路径）
- * 路由 base 已包含 /${baseAppKey}/${appKey}，push 时只需相对路径
- */
-function buildRoutePath(childPath: string): string {
-  const fullPath = buildFullPath(childPath)
-  return subAppInfoStore.stripPathPrefix(fullPath)
-}
+const hasMenuData = computed(() => asyncRouteStore.hasRawMenus)
 
 /** 跳转到项目管理页面 */
-function handleGoToProject() {
-  router.push(buildRoutePath('/project/project'))
+function handleGoToProjectAdmin() {
+  router.push({ name: PROJECT_ADMIN_ROOT_ROUTE_NAME })
 }
 
-const {
-  loading,
-  projectList,
-  total,
-  pageNum,
-  pageSize,
-  searchKeyword,
-  pageCount,
-  loadData,
-  handleSearch,
-  handleSearchInput,
-  handleReset,
-  handlePageChange,
-} = useProjectCard()
+const { loading, projectList, loadData } = useProjectCard()
 
 function handleCardClick(project: ProjectInfo) {
-  console.log(project)
-  router.push(buildRoutePath('/project/project'))
+  setProjectSign(project.sign)
+  router.push({ name: ProjectDetailRoute.name, query: { sign: project.sign } })
 }
 
 onMounted(() => {
@@ -398,76 +317,6 @@ onMounted(() => {
   color: #4f46e5;
 }
 
-/* ========= 搜索区域 ========= */
-.search-section {
-  padding: 28px 32px 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  position: relative;
-  z-index: 10;
-}
-.search-box {
-  position: relative;
-  display: flex;
-  align-items: center;
-  flex: 1;
-  max-width: 420px;
-}
-.search-icon {
-  position: absolute;
-  left: 16px;
-  width: 16px;
-  height: 16px;
-  color: #9ca3af;
-  pointer-events: none;
-  transition: color 0.2s ease;
-}
-.search-input {
-  width: 100%;
-  height: 46px;
-  padding: 0 40px 0 44px;
-  font-size: 14px;
-  font-family: 'Noto Sans SC', sans-serif;
-  color: #1f2937;
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  outline: none;
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
-}
-.search-input::placeholder {
-  color: #9ca3af;
-}
-.search-input:hover {
-  border-color: #d1d5db;
-}
-.search-input:focus {
-  border-color: #a5b4fc;
-  box-shadow: 0 0 0 3px rgba(165, 180, 252, 0.15);
-}
-.search-box:focus-within .search-icon {
-  color: #6366f1;
-}
-.search-clear {
-  position: absolute;
-  right: 6px;
-}
-.search-stats {
-  font-size: 13px;
-  font-family: 'Noto Sans SC', sans-serif;
-  color: #6b7280;
-  font-weight: 400;
-}
-.search-stats strong {
-  color: #4f46e5;
-  font-weight: 600;
-}
-
 /* ========= 卡片区域 ========= */
 .card-section {
   flex: 1;
@@ -506,36 +355,16 @@ onMounted(() => {
   color: #9ca3af;
 }
 
-/* ========= 分页 ========= */
-.pagination-section {
-  display: flex;
-  justify-content: center;
-  padding: 0 32px 32px;
-  position: relative;
-  z-index: 10;
-}
-
 /* ========= 响应式 ========= */
 @media (max-width: 768px) {
   .page-header {
     padding: 12px 16px;
-  }
-  .search-section {
-    padding: 16px 16px 0;
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .search-box {
-    max-width: none;
   }
   .card-section {
     padding: 16px;
   }
   .card-grid {
     grid-template-columns: 1fr;
-  }
-  .pagination-section {
-    padding: 0 16px 24px;
   }
   .page-subtitle {
     display: none;

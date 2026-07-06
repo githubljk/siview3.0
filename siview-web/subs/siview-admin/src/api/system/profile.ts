@@ -22,9 +22,9 @@ export function updateProfile(data: Pick<User, 'nickName' | 'phoneNumber' | 'ema
 }
 
 // 用户密码重置
-export function updateUserPwd(oldPassword, newPassword) {
-  return http.request({
-    url: `/user/profile/updatePwd?oldPassword=${oldPassword}&newPassword=${newPassword}`,
-    method: 'put',
-  })
-}
+// export function updateUserPwd(oldPassword, newPassword) {
+//   return http.request({
+//     url: `/user/profile/updatePwd?oldPassword=${oldPassword}&newPassword=${newPassword}`,
+//     method: 'put',
+//   })
+// }

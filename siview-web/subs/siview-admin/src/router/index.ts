@@ -6,10 +6,11 @@ import {
   LoginRoute,
   RedirectRoute,
   NotFoundErrorRoute,
-  ProjectCardRoute
+  ProjectCardRoute,
+  ProjectDetailRoute
 } from './constant'
 import { isEmpty } from 'lodash-es'
-import { SUB_APP_ROOT_ROUTE_NAME } from './router-guards'
+import { PROJECT_ADMIN_ROOT_ROUTE_NAME, PROJECT_CORE_ROOT_ROUTE_NAME } from './constant'
 import { useAsyncRouteStoreWithOut } from '@/store/modules/asyncRoute'
 
 // hooks
@@ -112,16 +113,18 @@ function buildRoutePath(prefix: string, relativePath: string): string {
 function createRoutes(props?: any): RouteRecordRaw[] {
   const prefix = getRoutePrefix(props)
 
-  console.log('[Router] 创建路由, prefix:', prefix)
-
+  console.log('[Router] 创建路由11111, prefix:', prefix)
   const routes: RouteRecordRaw[] = [
-    // 项目卡片，独立路由, 所有用户都可以进入该页面
+    // 项目卡片根路由，独立路由, 所有角色用户都自动可以进入该页面
     ProjectCardRoute,
-    // 子应用根路由
+    // 项目详情根路由，需要角色配置才可以进入
+    ProjectDetailRoute,
+    // 项目管理根路由，需要角色配置才可以进入
     {
-      path: buildRoutePath(prefix, '/'),
-      name: SUB_APP_ROOT_ROUTE_NAME,
-      component: () => import('@/layout/BaseLayout.vue'),
+      // path: buildRoutePath(prefix, '/project-admin'),
+      path: '/project-admin',
+      name: PROJECT_ADMIN_ROOT_ROUTE_NAME,
+      component: () => import('@/layout/project-admin/BaseLayout.vue'),
       meta: {
         title: 'SiView Admin',
       },
@@ -136,7 +139,6 @@ function createRoutes(props?: any): RouteRecordRaw[] {
     // ServerErrorRoute as RouteRecordRaw,
     // RedirectRoute as RouteRecordRaw,
   ]
-
   return routes
 }
 
@@ -192,7 +194,6 @@ function buildRoutesFromMenus(menus: MenuTree[]): RouteRecordRaw[] {
         },
         children: hasChildren ? buildRoutesFromMenus(menu.children!) : undefined,
       }
-
       return route
     })
 }
@@ -204,16 +205,7 @@ function buildRoutesFromMenus(menus: MenuTree[]): RouteRecordRaw[] {
  */
 async function preloadDynamicRoutes(routes: RouteRecordRaw[]): Promise<void> {
   try {
-    // const subAppInfoStore = useSubAppInfoStoreWithOut()
     const asyncRouteStore = useAsyncRouteStoreWithOut()
-
-    // 只在 qiankun 环境下预加载（独立运行时由路由守卫处理）
-    // if (!subAppInfoStore.isInitialized) {
-    //   console.log('[Router] 非 qiankun 环境，跳过预加载动态路由')
-    //   return
-    // }
-
-    console.log('[Router] 开始预加载动态路由...')
 
     // 清除旧菜单数据，避免显示其他子应用的菜单
     asyncRouteStore.clear()
@@ -235,20 +227,25 @@ async function preloadDynamicRoutes(routes: RouteRecordRaw[]): Promise<void> {
       console.warn('[Router] 预加载：生成的动态路由为空')
       return
     }
-
-    console.log('[Router] 预加载：生成动态路由数量:', dynamicRoutes.length)
-
-    // 将动态路由添加到 sub-app-root 的 children 中
-    const subAppRoot = routes.find(r => r.name === SUB_APP_ROOT_ROUTE_NAME)
-    if (subAppRoot) {
-      subAppRoot.children = dynamicRoutes
-      console.log('[Router] 预加载：动态路由已添加到 sub-app-root，children 数量:', subAppRoot.children.length)
+    // 将动态路由中项目管理等部分添加到  '项目管理 project-admin' 的 children 中
+    const projectAdminRouteRoot = routes.find(r => r.name === PROJECT_ADMIN_ROOT_ROUTE_NAME)
+    if (projectAdminRouteRoot) {
+      projectAdminRouteRoot.children = dynamicRoutes.find(route => route.path.startsWith('project-admin'))?.children || []
     } else {
-      console.warn('[Router] 预加载：未找到 sub-app-root 路由')
+      console.warn('[Router] 预加载：未找到 projectAdminRouteRoot 路由部分')
     }
+
+    // 将动态路由中项目详情部分添加到 '项目详情路由 project-core' 的 children 中
+    const ProjectDetailRouteRoot = routes.find(r => r.name === PROJECT_CORE_ROOT_ROUTE_NAME)
+    if (ProjectDetailRouteRoot) {
+      ProjectDetailRouteRoot.children = dynamicRoutes.find(route => route.path.startsWith('project-core'))?.children || []
+    } else {
+      console.warn('[Router] 预加载：未找到 ProjectDetailRouteRoot 路由部分')
+    }
+
+    console.log('[Router] 预加载：动态路由生成完成, routes:', routes)
   } catch (error) {
     console.error('[Router] 预加载动态路由失败:', error)
-    // 预加载失败不阻止应用启动，路由守卫会兜底处理
   }
 }
 
@@ -267,8 +264,6 @@ let router: ReturnType<typeof createRouter> | null = null
 export async function setupRouter(app: App, props?: any) {
   const base = getRouterBase(props)
   const routes = createRoutes(props)
-
-  console.log('[Router] setupRouter, base:', base, 'routes count:', routes.length)
 
   // 1. 预加载动态路由（修改 routes 数组，将动态路由添加到 sub-app-root.children）
   //    必须在 createRouter 之前完成，这样路由树在创建时就包含动态路由
@@ -367,89 +362,88 @@ export const jumpRoute = (
  * @param router 路由实例
  * @param parentRouteName 父路由名称（默认为 'sub-app-root'）
  */
-export function createDynamicRoutesFromMenus(
-  menus: MenuTree[],
-  routerInstance: ReturnType<typeof createRouter>,
-  parentRouteName: string = 'sub-app-root'
-): void {
-  if (!menus || menus.length === 0) {
-    console.warn('[Router] 菜单数据为空，不创建动态路由')
-    return
-  }
+// export function createDynamicRoutesFromMenus(
+//   menus: MenuTree[],
+//   routerInstance: ReturnType<typeof createRouter>,
+//   parentRouteName: string = 'sub-app-root'
+// ): void {
+//   if (!menus || menus.length === 0) {
+//     console.warn('[Router] 菜单数据为空，不创建动态路由')
+//     return
+//   }
 
-  console.log('[Router] 开始创建动态路由, 菜单数量:', menus.length)
+//   console.log('[Router] 开始创建动态路由, 菜单数量:', menus.length)
 
-  // 使用 import.meta.glob 预加载所有视图组件
-  const viewsModules = import.meta.glob('../views/**/*.{vue,tsx}')
+//   // 使用 import.meta.glob 预加载所有视图组件
+//   const viewsModules = import.meta.glob('../views/**/*.{vue,tsx}')
+//   menus.forEach(menu => {
+//     // 过滤掉按钮类型（menuType === 2）和隐藏菜单（visible === 1）
+//     if (menu.menuType === 2 || menu.visible === 1) {
+//       console.log('[Router] 跳过菜单:', menu.menuName, 'menuType:', menu.menuType, 'visible:', menu.visible)
+//       return
+//     }
 
-  menus.forEach(menu => {
-    // 过滤掉按钮类型（menuType === 2）和隐藏菜单（visible === 1）
-    if (menu.menuType === 2 || menu.visible === 1) {
-      console.log('[Router] 跳过菜单:', menu.menuName, 'menuType:', menu.menuType, 'visible:', menu.visible)
-      return
-    }
+//     // 检查路由是否已存在
+//     const routeName = menu.name || `menu-${menu.id}`
+//     if (routerInstance.hasRoute(routeName)) {
+//       console.warn('[Router] 路由已存在:', routeName)
+//       return
+//     }
 
-    // 检查路由是否已存在
-    const routeName = menu.name || `menu-${menu.id}`
-    if (routerInstance.hasRoute(routeName)) {
-      console.warn('[Router] 路由已存在:', routeName)
-      return
-    }
+//     // 动态加载组件
+//     let routeComponent: (() => Promise<unknown>) | null = null
+//     if (menu.component) {
+//       // 处理组件路径格式
+//       let componentPath = menu.component
+//       if (componentPath.startsWith('/')) {
+//         componentPath = componentPath.slice(1)
+//       }
 
-    // 动态加载组件
-    let routeComponent: (() => Promise<unknown>) | null = null
-    if (menu.component) {
-      // 处理组件路径格式
-      let componentPath = menu.component
-      if (componentPath.startsWith('/')) {
-        componentPath = componentPath.slice(1)
-      }
+//       // 尝试匹配组件
+//       const matchKeys = Object.keys(viewsModules).filter(key => {
+//         const normalizedKey = key.replace('../views/', '').replace(/\.(vue|tsx)$/, '')
+//         return normalizedKey === componentPath || normalizedKey === `${componentPath}/index`
+//       })
 
-      // 尝试匹配组件
-      const matchKeys = Object.keys(viewsModules).filter(key => {
-        const normalizedKey = key.replace('../views/', '').replace(/\.(vue|tsx)$/, '')
-        return normalizedKey === componentPath || normalizedKey === `${componentPath}/index`
-      })
+//       if (matchKeys.length > 0) {
+//         routeComponent = viewsModules[matchKeys[0]]
+//         console.log('[Router] 组件匹配成功:', menu.component, '->', matchKeys[0])
+//       } else {
+//         console.warn('[Router] 组件未找到:', menu.component, '可用组件:', Object.keys(viewsModules).slice(0, 5).join(', '), '...')
+//       }
+//     }
 
-      if (matchKeys.length > 0) {
-        // // debugger
-        routeComponent = viewsModules[matchKeys[0]]
-        console.log('[Router] 组件匹配成功:', menu.component, '->', matchKeys[0])
-      } else {
-        console.warn('[Router] 组件未找到:', menu.component, '可用组件:', Object.keys(viewsModules).slice(0, 5).join(', '), '...')
-      }
-    }
+//     // 创建路由配置
+//     const route: RouteRecordRaw = {
+//       path: menu.path.startsWith('/') ? menu.path.slice(1) : menu.path, // 去掉前导斜杠，因为是子路由
+//       name: routeName,
+//       component: routeComponent || (() => import('@/views/exception/ComponentNotFound.vue')),
+//       meta: {
+//         title: menu.menuName,
+//         icon: menu.icon,
+//         menuId: menu.id,
+//         appKey: menu.appKey,
+//         isCache: menu.isCache === 0, // 0缓存 1不缓存
+//       },
+//       children: undefined, // 子路由会在下一步递归处理
+//     }
 
-    // 创建路由配置
-    const route: RouteRecordRaw = {
-      path: menu.path.startsWith('/') ? menu.path.slice(1) : menu.path, // 去掉前导斜杠，因为是子路由
-      name: routeName,
-      component: routeComponent || (() => import('@/views/exception/ComponentNotFound.vue')),
-      meta: {
-        title: menu.menuName,
-        icon: menu.icon,
-        menuId: menu.id,
-        appKey: menu.appKey,
-        isCache: menu.isCache === 0, // 0缓存 1不缓存
-      },
-      children: undefined, // 子路由会在下一步递归处理
-    }
+//     // 添加路由到父路由
+//     try {
+//       routerInstance.addRoute(parentRouteName, route)
+//       console.log('[Router] 添加路由成功:', route.name, 'path:', route.path)
+//     } catch (error) {
+//       console.error('[Router] 添加路由失败:', route.name, error)
+//     }
+//     alert(1212)
+//     // 递归处理子菜单
+//     if (menu.children && menu.children.length > 0) {
 
-    // 添加路由到父路由
-    try {
-      routerInstance.addRoute(parentRouteName, route)
-      console.log('[Router] 添加路由成功:', route.name, 'path:', route.path)
-    } catch (error) {
-      console.error('[Router] 添加路由失败:', route.name, error)
-    }
+//       createDynamicRoutesFromMenus(menu.children, routerInstance, route.name as string)
+//     }
+//   })
 
-    // 递归处理子菜单
-    if (menu.children && menu.children.length > 0) {
-      createDynamicRoutesFromMenus(menu.children, routerInstance, route.name as string)
-    }
-  })
-
-  console.log('[Router] 动态路由创建完成')
-}
+//   console.log('[Router] 动态路由创建完成')
+// }
 
 export default router

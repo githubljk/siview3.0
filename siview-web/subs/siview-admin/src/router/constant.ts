@@ -3,6 +3,9 @@ import {
   RedirectPage,
   LoginPage,
   ProjectCardPage,
+  ProjectCorePage,
+  // ProjectRolePage,
+  // ProjectNodePage,
   // MainLayout,
   // ProjectLayout,
   UnauthorizedPage,
@@ -13,11 +16,23 @@ import {
   // AppLayout
 } from './component'
 
+
+
+
 // component
 // import Dashboard from '@/views/Dashboard.vue'
 
 // enums
-import { BasePathEnum } from '@/enums'
+import { BasePathEnum, AppKeyEnum } from '@/enums'
+
+
+export const DEFAULT_ROUTE_PREFIX = `/${AppKeyEnum.SIVIEW_BASE}/${AppKeyEnum.SIVIEW_ADMIN}`
+// 项目管理根部路由名
+export const PROJECT_ADMIN_ROOT_ROUTE_NAME = 'project-admin-route-root'
+// 项目详情根部路由名
+export const PROJECT_CORE_ROOT_ROUTE_NAME = 'project-core-route-root'
+// 项目卡片根路由名
+export const PROJECT_CARD_ROOT_ROUTE_NAME = 'project-card-route-root'
 
 export const RedirectRoute: AppRouteRecordRaw = {
   path: '/redirect',
@@ -32,13 +47,44 @@ export const RedirectRoute: AppRouteRecordRaw = {
 
 export const ProjectCardRoute: RouteRecordRaw = {
   path: '/project-card',
-  name: 'project-card',
+  name: PROJECT_CARD_ROOT_ROUTE_NAME,
   component: ProjectCardPage,
   meta: {
     title: 'project-card',
     hideBreadcrumb: true,
   },
 }
+
+// 项目详情路由
+export const ProjectDetailRoute: RouteRecordRaw = {
+  path: '/project-core',
+  name: PROJECT_CORE_ROOT_ROUTE_NAME,
+  component: ProjectCorePage,
+  meta: {
+    title: 'project-core',
+    hideBreadcrumb: true,
+  },
+  children: [],
+  // children: [{
+  //   path: 'role',
+  //   name: 'role',
+  //   component: ProjectRolePage,
+  //   meta: {
+  //     title: 'role',
+  //     hideBreadcrumb: true,
+  //   }
+  // },
+  // {
+  //   path: 'node',
+  //   name: 'node',
+  //   component: ProjectNodePage,
+  //   meta: {
+  //     title: 'node',
+  //     hideBreadcrumb: true,
+  //   }
+  // }]
+}
+
 
 export const LoginRoute: AppRouteRecordRaw = {
   path: '/login',
