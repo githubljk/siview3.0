@@ -43,6 +43,7 @@
 
 <script setup lang="ts">
 import { NImage, NSpin } from 'naive-ui'
+import { debounce } from 'lodash-es'
 import { getProjectPreviewImage } from '@/api/project-admin/project-info'
 
 interface Props {
@@ -122,17 +123,21 @@ function clearObjectUrl() {
   }
 }
 
+/** 防抖拉取：sign 频繁变化时（如输入框逐字输入）只发最后一次请求 */
+const debouncedFetchPreview = debounce(fetchPreview, 300)
+
 /** 监听 sign / refreshKey 变化，重新拉取 */
 watch(
   () => [props.sign, props.refreshKey] as const,
   () => {
-    fetchPreview()
+    debouncedFetchPreview()
   },
   { immediate: true }
 )
 
 /** 组件卸载前清理 objectURL，并使在途请求失效 */
 onBeforeUnmount(() => {
+  debouncedFetchPreview.cancel()
   fetchGeneration.value++
   clearObjectUrl()
 })

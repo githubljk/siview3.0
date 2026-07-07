@@ -12,3 +12,9 @@ export const PROJECT_CORE_API_PATH = '/core'
 
 /** 项目标识请求头名称（后端据此识别当前操作的项目） */
 export const PROJECT_SIGN_HEADER = 'X-Project-Sign'
+
+/** 项目信息页日期显示格式 */
+export const PROJECT_DATE_FORMAT = 'yyyy-MM-dd'
+
+/** 项目信息页日期时间显示格式 */
+export const PROJECT_DATETIME_FORMAT = 'yyyy-MM-dd HH:mm:ss'

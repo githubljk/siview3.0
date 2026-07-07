@@ -99,14 +99,6 @@ function getRoutePrefix(props?: any): string {
 }
 
 /**
- * 构建路由路径
- */
-function buildRoutePath(prefix: string, relativePath: string): string {
-  const normalizedPath = relativePath.startsWith('/') ? relativePath : `/${relativePath}`
-  return prefix ? `${prefix}${normalizedPath}` : normalizedPath
-}
-
-/**
  * 创建路由配置
  * @param props qiankun 传递的 props
  */
@@ -121,7 +113,6 @@ function createRoutes(props?: any): RouteRecordRaw[] {
     ProjectDetailRoute,
     // 项目管理根路由，需要角色配置才可以进入
     {
-      // path: buildRoutePath(prefix, '/project-admin'),
       path: '/project-admin',
       name: PROJECT_ADMIN_ROOT_ROUTE_NAME,
       component: () => import('@/layout/project-admin/BaseLayout.vue'),
@@ -239,6 +230,28 @@ async function preloadDynamicRoutes(routes: RouteRecordRaw[]): Promise<void> {
     const ProjectDetailRouteRoot = routes.find(r => r.name === PROJECT_CORE_ROOT_ROUTE_NAME)
     if (ProjectDetailRouteRoot) {
       ProjectDetailRouteRoot.children = dynamicRoutes.find(route => route.path.startsWith('project-core'))?.children || []
+
+      // 静态子路由：产品类型属性管理（非菜单页面，通过表格操作按钮进入）
+      ProjectDetailRouteRoot.children.push({
+        path: 'product-type/attribute/:typeId',
+        name: 'product-type-attribute',
+        component: () => import('@/views/project-core/product-type/attribute/index.vue'),
+        meta: {
+          title: '产品类型属性',
+          hideBreadcrumb: true,
+        },
+      })
+
+      // 静态子路由：产品详情（非菜单页面，通过产品列表操作按钮进入）
+      ProjectDetailRouteRoot.children.push({
+        path: 'product/detail/:productId',
+        name: 'product-detail',
+        component: () => import('@/views/project-core/product/detail/index.vue'),
+        meta: {
+          title: '产品详情',
+          hideBreadcrumb: true,
+        },
+      })
     } else {
       console.warn('[Router] 预加载：未找到 ProjectDetailRouteRoot 路由部分')
     }

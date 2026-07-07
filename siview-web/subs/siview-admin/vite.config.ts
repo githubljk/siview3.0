@@ -153,7 +153,13 @@ export default ({ command, mode }: ConfigEnv): UserConfig => {
       proxy: createProxy(VITE_PROXY),
       // 热更新配置
       hmr: {
-        overlay: true, // 在浏览器中显示错误覆盖层
+        // qiankun 沙箱内 window.location.host 是基座域名，HMR WebSocket 会连到错误地址
+        // 显式指向子应用 dev server，确保 HMR 在 qiankun 沙箱内也能正常连接
+        host: localIP,
+        port: VITE_PORT,
+        protocol: 'ws',
+        // qiankun 沙箱不支持 Vite 错误覆盖层（HTMLElement 构造失败），关闭以避免子应用崩溃
+        overlay: false,
       },
       // 文件监听配置
       watch: {

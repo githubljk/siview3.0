@@ -23,7 +23,15 @@
               />
             </svg>
           </div>
-          <span v-if="!collapsed" class="logo-text">数据平台</span>
+          <!-- 展开时显示当前项目名称，无项目时显示占位 -->
+          <NTooltip v-if="!collapsed" placement="right">
+            <template #trigger>
+              <span class="logo-text" :class="{ 'is-loading': !projectName }">
+                {{ projectName || '加载中...' }}
+              </span>
+            </template>
+            {{ projectName || '当前项目加载中' }}
+          </NTooltip>
         </div>
 
         <!-- 导航菜单 -->
@@ -142,6 +150,7 @@ import {
   NBreadcrumb,
   NBreadcrumbItem,
   NButton,
+  NTooltip,
 } from 'naive-ui'
 
 import { useThemeStore } from '@/store/modules/theme'
@@ -157,8 +166,11 @@ const themeStore = useThemeStore()
 const asyncRouteStore = useAsyncRouteStoreWithOut()
 const subAppInfoStore = useSubAppInfoStoreWithOut()
 
-// 项目预览图（用于头部背景展示）
-const { heroUrl, projectSign, loadDetail } = useProjectCore()
+// 项目预览图（用于头部背景展示）与项目详情（用于侧栏项目名展示）
+const { heroUrl, projectSign, projectDetail, loadDetail } = useProjectCore()
+
+/** 当前项目名称（侧栏 Logo 区域展示） */
+const projectName = computed(() => projectDetail.value?.name || '')
 
 // 是否在 qiankun 环境下运行
 const isInQiankun = computed(() => window.__POWERED_BY_QIANKUN__)
@@ -289,15 +301,18 @@ function handleGoToHomePage() {
   }
 }
 
-// 监听路由变化，更新展开的菜单
+// 监听路由变化，自动展开当前路由所属的父级菜单（不影响已展开的其他菜单）
+// 同时监听 menuOptions，确保刷新时菜单数据异步加载完成后也能正确展开
 watch(
-  () => route.path,
-  path => {
+  [() => route.path, menuOptions],
+  ([path]) => {
     const menuTree = asyncRouteStore.getMenuTree || []
     const parentMenus = findParentMenus(path, menuTree)
-    expandedKeys.value = parentMenus.map(menu => {
+    const parentKeys = parentMenus.map(menu => {
       return stripPathPrefix(menu.fullPath || menu.path || menu.menuName)
     })
+    // 合并：保留已展开的菜单，同时确保当前路由的父级菜单也展开
+    expandedKeys.value = Array.from(new Set([...expandedKeys.value, ...parentKeys]))
   },
   { immediate: true }
 )
@@ -313,14 +328,9 @@ function findParentMenus(path: string, menus: any[], parents: any[] = []): any[]
     }
     if (menu.children?.length) {
       const found = findParentMenus(path, menu.children, [...parents, menu])
-      if (
-        found.length > 0 ||
-        menu.children.some(child => {
-          const childPath = stripPathPrefix(child.fullPath || child.path || '')
-          return childPath === path
-        })
-      ) {
-        return [...parents, menu]
+      // 递归已找到：found 已包含完整父级链，直接返回
+      if (found.length > 0) {
+        return found
       }
     }
   }
@@ -339,6 +349,12 @@ function expandAndSelectFirstChild() {
   if (initialExpanded) return
   const options = menuOptions.value
   if (options.length === 0) return
+  // 仅在项目详情根路由（未匹配到子路由）时自动跳转到第一个子节点
+  // 刷新具体页面时保持当前 URL，不自动跳转
+  if (route.matched.length > 1) {
+    initialExpanded = true
+    return
+  }
   const firstWithChildren = options.find(
     opt => Array.isArray(opt.children) && opt.children.length > 0
   )
@@ -363,18 +379,21 @@ function scheduleNavigateToFirstChild(path: string, query: any, parentPath: stri
   const tryNavigate = () => {
     // 用户已手动跳转 elsewhere → 放弃自动选中
     if (route.path !== parentPath) return
-    router.replace({ path, query }).then(failure => {
-      if (!failure) return // 成功
-      if (attempts < maxAttempts) {
-        attempts++
-        navigateTimer = setTimeout(tryNavigate, 200)
-      }
-    }).catch(() => {
-      if (attempts < maxAttempts) {
-        attempts++
-        navigateTimer = setTimeout(tryNavigate, 200)
-      }
-    })
+    router
+      .replace({ path, query })
+      .then(failure => {
+        if (!failure) return // 成功
+        if (attempts < maxAttempts) {
+          attempts++
+          navigateTimer = setTimeout(tryNavigate, 200)
+        }
+      })
+      .catch(() => {
+        if (attempts < maxAttempts) {
+          attempts++
+          navigateTimer = setTimeout(tryNavigate, 200)
+        }
+      })
   }
   // 首次延迟 300ms，让基座初始导航/守卫处理完成
   navigateTimer = setTimeout(tryNavigate, 300)
@@ -499,11 +518,21 @@ function updateThemeClass() {
   font-weight: 600;
   color: var(--logo-text);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 140px;
   letter-spacing: -0.2px;
   background: var(--accent-gradient);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+}
+
+/* 加载中状态：恢复纯色，避免渐变闪烁 */
+.logo-text.is-loading {
+  background: none;
+  -webkit-text-fill-color: var(--text-secondary);
+  color: var(--text-secondary);
 }
 
 .layout-header {
@@ -665,7 +694,11 @@ function updateThemeClass() {
   --header-bg: rgba(255, 255, 255, 0.75);
   --content-bg: rgba(240, 244, 248, 0.5);
   /* 头部遮罩：保证面包屑与按钮可读（浅色模式） */
-  --header-overlay: linear-gradient(135deg, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0.5) 100%);
+  --header-overlay: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.75) 0%,
+    rgba(255, 255, 255, 0.5) 100%
+  );
   --logo-shadow: 0 4px 12px rgba(8, 145, 178, 0.2);
   --grid-color: rgba(8, 145, 178, 0.04);
   --scrollbar-thumb: rgba(8, 145, 178, 0.12);

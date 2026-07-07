@@ -12,7 +12,17 @@
       "Bash(npx vite:*)",
       "Bash(echo \"EXIT: $?\")",
       "Bash(node:*)",
-      "Bash(ls:*)"
+      "Bash(ls:*)",
+      "Bash(echo \"EXIT:$?\")",
+      "Bash(curl -s \"http://localhost:8005/src/views/project-core/project-info/index.vue\")",
+      "Bash(curl -s \"http://localhost:8005/src/enums/base/common-enums.ts\")",
+      "Bash(curl -s \"http://localhost:8005/src/enums/project/project-core-enums.ts\")",
+      "Bash(curl -s \"http://localhost:8005/node_modules/.vite/deps/naive-ui.js?v=4a46725f\")",
+      "Bash(curl -s \"http://localhost:8005/@vite/client\")",
+      "Bash(curl -s \"http://localhost:8005/src/layout/project-core/BaseLayout.vue\")",
+      "Bash(curl:*)",
+      "Read(//Users/lijiangkun/Documents/code/siview3.0/SiView/**)",
+      "Bash(echo \"EXIT_CODE=$?\")"
     ]
   }
 }

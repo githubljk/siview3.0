@@ -10,3 +10,6 @@ export {
   unbindFilesFromNode as unbindFilesViaFile,
   getNodeFileIds,
 } from './project-file'
+export * from './product-type'
+export * from './product'
+export * from './device'

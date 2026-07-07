@@ -1,3 +1,5 @@
+import { TagProps } from 'naive-ui'
+
 export enum BooleanEnum {
   FALSE = 0,
   TRUE = 1,
@@ -26,6 +28,24 @@ export enum IsAscEnum {
 export enum StatusEnum {
   NORMAL = 0,
   FORBIDDEN = 1,
+}
+
+/** 通用状态选项（for NSelect） */
+export const STATUS_OPTIONS = [
+  { label: '正常', value: StatusEnum.NORMAL },
+  { label: '停用', value: StatusEnum.FORBIDDEN },
+]
+
+/** 通用状态 Tag 类型映射 */
+export const STATUS_TAG_TYPE: Record<number, TagProps['type']> = {
+  [StatusEnum.NORMAL]: 'success',
+  [StatusEnum.FORBIDDEN]: 'error',
+}
+
+/** 通用状态标签映射 */
+export const STATUS_LABEL: Record<number, string> = {
+  [StatusEnum.NORMAL]: '正常',
+  [StatusEnum.FORBIDDEN]: '停用',
 }
 
 export enum StatusStrEnum {
