@@ -26,7 +26,15 @@
       "Bash(git -C /Users/lijiangkun/Documents/code/siview3.0/SiView/siview-web/main/siview-center rev-parse --abbrev-ref HEAD)",
       "Bash(git -C /Users/lijiangkun/Documents/code/siview3.0/SiView/siview-web/main/siview-center log --oneline -1)",
       "Bash($SKILL_DIR/scripts/task-brief:*)",
-      "Bash(echo \"EXIT_CODE=$?\")"
+      "Bash(echo \"EXIT_CODE=$?\")",
+      "Bash(echo \"exit:$?\")",
+      "Read(//Users/lijiangkun/Documents/code/siview3.0/SiView/siview-web/main/siview-center/$\\(git rev-parse --show-toplevel\\)/.superpowers/sdd/**)",
+      "Bash(echo \"---ledger exit:$?---\")",
+      "Read(//Users/lijiangkun/.claude/plugins/cache/claude-plugins-official/superpowers/6.1.1/skills/subagent-driven-development/scripts/**)",
+      "Bash(/Users/lijiangkun/.claude/plugins/cache/claude-plugins-official/superpowers/6.1.1/skills/subagent-driven-development/scripts/task-brief:*)",
+      "Bash(/Users/lijiangkun/.claude/plugins/cache/claude-plugins-official/superpowers/6.1.1/skills/subagent-driven-development/scripts/review-package e04076e1:*)",
+      "Bash(echo \"grep exit:$?\")",
+      "Bash(echo \"tsc-filter exit:$?\")"
     ]
   }
 }

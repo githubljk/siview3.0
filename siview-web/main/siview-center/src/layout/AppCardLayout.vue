@@ -19,6 +19,7 @@
 
       <!-- 系统管理入口 -->
       <div class="sv-app-card-header-right">
+        <BranchSwitchButton />
         <UserDropdown />
         <SystemManageButton v-if="asyncRouteStore.hasRawMenus" />
       </div>
@@ -52,6 +53,7 @@
 import { onMounted, watch } from 'vue'
 import { useThemeStore } from '@/store/modules/theme'
 import { useAsyncRouteStoreWithOut } from '@/store/modules/asyncRoute'
+import BranchSwitchButton from './components/BranchSwitchButton/index.vue'
 import SystemManageButton from './components/SystemManageButton/index.vue'
 import UserDropdown from './components/UserDropdown/index.vue'
 

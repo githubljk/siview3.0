@@ -143,7 +143,8 @@ function createRoutes(props?: any): RouteRecordRaw[] {
  */
 function buildRoutesFromMenus(menus: MenuTree[]): RouteRecordRaw[] {
   return menus
-    .filter(menu => menu.menuType !== 2 && menu.visible !== 1)
+    // .filter(menu => menu.menuType !== 2 && menu.visible == 1)
+    .filter(menu => menu.menuType !== 2)
     .map(menu => {
       const hasChildren = menu.children && menu.children.length > 0
 
@@ -191,7 +192,7 @@ function buildRoutesFromMenus(menus: MenuTree[]): RouteRecordRaw[] {
 
 /**
  * 在 createRouter 之前预加载动态路由
- * 通过修改 routes 数组，将动态路由作为 sub-app-root 的 children
+ * 通过修改 routes 数组，将动态路由作为添加到不同根路由模块的children中
  * 这样 createRouter 时路由树已经完整，初始导航就能正确匹配
  */
 async function preloadDynamicRoutes(routes: RouteRecordRaw[]): Promise<void> {
@@ -209,8 +210,7 @@ async function preloadDynamicRoutes(routes: RouteRecordRaw[]): Promise<void> {
       return
     }
 
-    console.log('[Router] 预加载：获取到菜单数量:', menuTree.length)
-
+    console.log('[Router] 预加载：获取到菜单:', menuTree)
     // 将菜单树转换为路由配置
     const dynamicRoutes = buildRoutesFromMenus(menuTree as MenuTree[])
 
@@ -218,6 +218,13 @@ async function preloadDynamicRoutes(routes: RouteRecordRaw[]): Promise<void> {
       console.warn('[Router] 预加载：生成的动态路由为空')
       return
     }
+
+
+    // routes.push(dynamicRoutes.find(route => route.path.startsWith('project-admin')) as RouteRecordRaw)
+    // routes.push(dynamicRoutes.find(route => route.path.startsWith('project-core')) as RouteRecordRaw)
+
+
+
     // 将动态路由中项目管理等部分添加到  '项目管理 project-admin' 的 children 中
     const projectAdminRouteRoot = routes.find(r => r.name === PROJECT_ADMIN_ROOT_ROUTE_NAME)
     if (projectAdminRouteRoot) {
@@ -231,27 +238,38 @@ async function preloadDynamicRoutes(routes: RouteRecordRaw[]): Promise<void> {
     if (ProjectDetailRouteRoot) {
       ProjectDetailRouteRoot.children = dynamicRoutes.find(route => route.path.startsWith('project-core'))?.children || []
 
-      // 静态子路由：产品类型属性管理（非菜单页面，通过表格操作按钮进入）
-      ProjectDetailRouteRoot.children.push({
-        path: 'product-type/attribute/:typeId',
-        name: 'product-type-attribute',
-        component: () => import('@/views/project-core/product-type/attribute/index.vue'),
-        meta: {
-          title: '产品类型属性',
-          hideBreadcrumb: true,
-        },
-      })
+      // // 静态子路由：产品类型属性管理（非菜单页面，通过表格操作按钮进入）
+      // ProjectDetailRouteRoot.children.push({
+      //   path: 'product-type/attribute/:typeId',
+      //   name: 'product-type-attribute',
+      //   component: () => import('@/views/project-core/product-type/attribute/index.vue'),
+      //   meta: {
+      //     title: '产品类型属性',
+      //     hideBreadcrumb: true,
+      //   },
+      // })
 
       // 静态子路由：产品详情（非菜单页面，通过产品列表操作按钮进入）
-      ProjectDetailRouteRoot.children.push({
-        path: 'product/detail/:productId',
-        name: 'product-detail',
-        component: () => import('@/views/project-core/product/detail/index.vue'),
-        meta: {
-          title: '产品详情',
-          hideBreadcrumb: true,
-        },
-      })
+      // ProjectDetailRouteRoot.children.push({
+      //   path: 'product/detail/:productId',
+      //   name: 'product-detail',
+      //   component: () => import('@/views/project-core/product/detail/index.vue'),
+      //   meta: {
+      //     title: '产品详情',
+      //     hideBreadcrumb: true,
+      //   },
+      // })
+
+      // 静态子路由：设备详情（非菜单页面，通过设备列表操作按钮进入）
+      // ProjectDetailRouteRoot.children.push({
+      //   path: 'device/detail/:deviceId',
+      //   name: 'device-detail',
+      //   component: () => import('@/views/project-core/device/detail/index.vue'),
+      //   meta: {
+      //     title: '设备详情',
+      //     hideBreadcrumb: true,
+      //   },
+      // })
     } else {
       console.warn('[Router] 预加载：未找到 ProjectDetailRouteRoot 路由部分')
     }

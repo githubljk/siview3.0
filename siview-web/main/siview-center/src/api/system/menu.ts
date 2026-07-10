@@ -58,7 +58,7 @@ export function getMenusTree() {
  */
 export function getMenuDetail(id: number) {
   return http.request<Menu>({
-    url: `${PREFIX}/${id}`,
+    url: `${PREFIX}/detail/${id}`,
     method: "GET",
   });
 }

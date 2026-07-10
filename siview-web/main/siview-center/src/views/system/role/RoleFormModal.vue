@@ -19,11 +19,7 @@
       <NGrid :cols="2" :x-gap="24">
         <NGridItem>
           <NFormItem label="角色名称" path="roleName">
-            <NInput
-              v-model:value="formValue.roleName"
-              placeholder="请输入角色名称"
-              :disabled="isEdit"
-            />
+            <NInput v-model:value="formValue.roleName" placeholder="请输入角色名称" />
           </NFormItem>
         </NGridItem>
 

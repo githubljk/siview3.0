@@ -1,11 +1,15 @@
 <template>
   <div class="layout-container">
+    <!-- 背景图层：独立元素，mask 仅作用于背景图，不影响内容与文字 -->
+    <div class="panel-bg" :style="{ backgroundImage: heroUrl ? `url(${heroUrl})` : 'none' }"></div>
+    <!-- 背景遮罩层：降低背景图亮度，保证内容可读 -->
+    <div class="panel-overlay"></div>
     <NLayout class="layout-inner" has-sider>
       <!-- 侧边栏 -->
       <NLayoutSider
         collapse-mode="width"
         :collapsed-width="64"
-        :width="220"
+        :width="240"
         show-trigger
         @collapse="collapsed = true"
         @expand="collapsed = false"
@@ -39,6 +43,7 @@
           :collapsed="collapsed"
           :collapsed-width="64"
           :collapsed-icon-size="22"
+          :indent="20"
           :options="menuOptions"
           :value="activeKey"
           :expanded-keys="expandedKeys"
@@ -50,10 +55,7 @@
       <!-- 右侧内容区域 -->
       <div class="right-panel">
         <!-- 项目预览图共享背景（header + 内容区），右下角实图向左上虚化散射 -->
-        <div
-          class="panel-bg"
-          :style="{ backgroundImage: heroUrl ? `url(${heroUrl})` : 'none' }"
-        ></div>
+        <div></div>
         <!-- 顶部导航 -->
         <div class="layout-header">
           <!-- 头部加强遮罩（保证面包屑与按钮可读） -->
@@ -211,8 +213,8 @@ function stripPathPrefix(fullPath: string): string {
 const menuOptions = computed(() => {
   const menuTree = asyncRouteStore.getMenuTree || []
   // 只显示项目详情模块菜单
-  const projectCoreMenu = menuTree.filter(menu => menu.path.startsWith(PROJECT_CORE_MENU_PREFIX))
-  return transformMenusToOptions(projectCoreMenu)
+  const projectCoreMenu = menuTree.find(menu => menu.path.startsWith(PROJECT_CORE_MENU_PREFIX))
+  return transformMenusToOptions(projectCoreMenu?.children || [])
 })
 
 /**
@@ -307,10 +309,11 @@ watch(
   [() => route.path, menuOptions],
   ([path]) => {
     const menuTree = asyncRouteStore.getMenuTree || []
-    const parentMenus = findParentMenus(path, menuTree)
-    const parentKeys = parentMenus.map(menu => {
-      return stripPathPrefix(menu.fullPath || menu.path || menu.menuName)
-    })
+    // 计算需要展开的分组节点（当前路径的所有祖先分组）
+    const toExpand = findExpandKeys(path, menuTree)
+    const parentKeys = toExpand.map(menu =>
+      stripPathPrefix(menu.fullPath || menu.path || menu.menuName)
+    )
     // 合并：保留已展开的菜单，同时确保当前路由的父级菜单也展开
     expandedKeys.value = Array.from(new Set([...expandedKeys.value, ...parentKeys]))
   },
@@ -318,23 +321,30 @@ watch(
 )
 
 /**
- * 查找当前路径的所有父菜单
+ * 计算需要展开的菜单 key 列表：当前路径的所有父级 + 路径上的中间分组节点
+ * （分组节点即便自身 fullPath 不等于当前路径，也需展开以显示其子菜单）
  */
-function findParentMenus(path: string, menus: any[], parents: any[] = []): any[] {
-  for (const menu of menus) {
-    const menuPath = stripPathPrefix(menu.fullPath || menu.path || '')
-    if (menuPath === path) {
-      return parents
-    }
-    if (menu.children?.length) {
-      const found = findParentMenus(path, menu.children, [...parents, menu])
-      // 递归已找到：found 已包含完整父级链，直接返回
-      if (found.length > 0) {
-        return found
+function findExpandKeys(path: string, menus: any[]): any[] {
+  const result: any[] = []
+  const walk = (list: any[], ancestors: any[]) => {
+    for (const menu of list) {
+      const menuPath = stripPathPrefix(menu.fullPath || menu.path || '')
+      const hasChildren = menu.children?.length > 0
+      if (menuPath === path) {
+        // 命中：所有祖先分组节点都要展开
+        ancestors.forEach(a => result.push(a))
+        return true
+      }
+      if (hasChildren) {
+        if (walk(menu.children!, [...ancestors, menu])) {
+          return true
+        }
       }
     }
+    return false
   }
-  return []
+  walk(menus, [])
+  return result
 }
 
 // 是否已执行初始展开选中
@@ -466,73 +476,97 @@ function updateThemeClass() {
   background-position: center;
   background-repeat: no-repeat;
   z-index: 0;
-  /* 右下角实图，向左上角虚化散射 */
-  -webkit-mask-image: radial-gradient(circle at 100% 100%, #000 0%, #000 10%, transparent 75%);
-  mask-image: radial-gradient(circle at 100% 100%, #000 0%, #000 10%, transparent 75%);
+  /* 右下角实图，向左、向上逐渐淡化 */
+  -webkit-mask-image: radial-gradient(circle at 100% 10%, #000 0%, #000 20%, transparent 80%);
+  mask-image: radial-gradient(circle at 100% 10%, #000 0%, #000 20%, transparent 80%);
+
+  /* 从右下角向左上角散射虚化 */
+  /* -webkit-mask-image: linear-gradient(to right, #000 100%, #000 20%, transparent 100%);
+
+  mask-image: linear-gradient(to right, #000 100%, #000 20%, transparent 100%); */
+  /*
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 70%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 0%, #000 70%, transparent 100%); */
+}
+
+/* 背景遮罩层：叠在背景图之上，降低亮度、统一色调，保证内容可读 */
+.panel-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--panel-overlay);
 }
 
 .layout-sider {
-  background: transparent;
+  position: relative;
+  background: var(--sider-glass-bg);
+  backdrop-filter: blur(5px) saturate(100%);
+  -webkit-backdrop-filter: blur(2px) saturate(100%);
   --n-color: transparent;
-  border-radius: 16px;
-  border: 1px solid var(--card-border);
-  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid var(--sider-glass-border);
+  box-shadow: var(--sider-shadow);
   margin-right: 0;
+  transition: box-shadow 0.3s ease;
 }
 
 .logo-container {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 20px 16px;
-  border-bottom: 1px solid var(--card-border);
+  padding: 22px 18px 18px;
+  border-bottom: 1px solid var(--sider-divider);
 }
 
 .logo {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
   background: var(--accent-gradient);
   color: white;
   flex-shrink: 0;
   box-shadow: var(--logo-shadow);
-  position: relative;
-}
-
-.logo::after {
-  content: '';
-  position: absolute;
-  inset: -2px;
-  border-radius: 14px;
-  background: var(--accent-gradient);
-  opacity: 0.3;
-  filter: blur(8px);
-  z-index: -1;
 }
 
 .logo-text {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 600;
-  color: var(--logo-text);
+  color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 140px;
-  letter-spacing: -0.2px;
-  background: var(--accent-gradient);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  letter-spacing: -0.01em;
 }
 
-/* 加载中状态：恢复纯色，避免渐变闪烁 */
+/* 加载中状态 */
 .logo-text.is-loading {
-  background: none;
-  -webkit-text-fill-color: var(--text-secondary);
   color: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* 菜单容器：收紧内边距 */
+.layout-sider :deep(.n-menu) {
+  padding: 8px 16px 8px 6px;
+}
+
+/* 菜单项：无外边距（避免 overflow:hidden 裁切），用容器 padding 控制间距 */
+.layout-sider :deep(.n-menu-item-content) {
+  height: 40px;
+  margin: 2px 0;
+  border-radius: 10px;
+  font-weight: 500;
+  font-size: 13.5px;
+  letter-spacing: -0.01em;
+}
+
+/* 选中/悬浮：去除自定义背景，保留 naive-ui 原有样式 */
+.layout-sider :deep(.n-menu-item-content-header) {
+  color: inherit;
 }
 
 .layout-header {
@@ -632,6 +666,16 @@ function updateThemeClass() {
   --logo-text: #f1f5f9;
   --menu-item-color: #e2e8f0;
 
+  /* 毛玻璃侧栏：深色半透明 + 12px 高斯模糊（Vercel/Linear 风格） */
+  --sider-glass-bg: rgba(15, 23, 42, 0.55);
+  --sider-glass-border: rgba(148, 163, 184, 0.1);
+  --sider-shadow: 0 8px 32px rgba(2, 6, 23, 0.2);
+  --sider-divider: rgba(148, 163, 184, 0.08);
+  --menu-text: rgba(226, 232, 240, 0.78);
+  --menu-text-active: #f1f5f9;
+  --menu-hover-bg: rgba(148, 163, 184, 0.1);
+  --menu-active-bg: rgba(59, 130, 246, 0.14);
+
   /* 科技感主题色 */
   --accent-primary: #06b6d4;
   --accent-secondary: #8b5cf6;
@@ -645,6 +689,8 @@ function updateThemeClass() {
   --app-bg: #050a14;
   --card-bg: rgba(15, 23, 42, 0.75);
   --card-border: rgba(6, 182, 212, 0.1);
+  /* 背景遮罩：深色模式下底部更暗、顶部更透，从底部到顶部逐渐淡化 */
+  /* --panel-overlay: linear-gradient(to top, rgba(5, 10, 20, 0.85) 0%, rgba(15, 23, 42, 0.3) 100%); */
   --card-shadow:
     0 0 0 1px rgba(6, 182, 212, 0.05), 0 2px 4px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.4);
   --card-shadow-hover:
@@ -652,7 +698,11 @@ function updateThemeClass() {
   --header-bg: rgba(15, 23, 42, 0.6);
   --content-bg: rgba(5, 10, 20, 0.3);
   /* 头部遮罩：保证面包屑与按钮可读（深色模式） */
-  --header-overlay: linear-gradient(135deg, rgba(15, 23, 42, 0.75) 0%, rgba(15, 23, 42, 0.5) 100%);
+  --header-overlay: linear-gradient(
+    135deg,
+    rgba(15, 23, 42, 0.75) 0%,
+    rgba(15, 23, 42, 0.111) 100%
+  );
   --logo-shadow: 0 4px 16px rgba(6, 182, 212, 0.3);
   --grid-color: rgba(6, 182, 212, 0.06);
   --scrollbar-thumb: rgba(6, 182, 212, 0.15);
@@ -674,6 +724,16 @@ function updateThemeClass() {
   --logo-text: #1e293b;
   --menu-item-color: #475569;
 
+  /* 毛玻璃侧栏（浅色）：白色半透明 + 12px 模糊（轻薄通透，文字清晰） */
+  --sider-glass-bg: rgba(255, 255, 255, 0.1);
+  --sider-glass-border: rgba(15, 23, 42, 0.05);
+  --sider-shadow: 0 8px 32px rgba(15, 23, 42, 0.06);
+  --sider-divider: rgba(15, 23, 42, 0.05);
+  --menu-text: rgba(51, 65, 85, 0.92);
+  --menu-text-active: #0f172a;
+  --menu-hover-bg: rgba(15, 23, 42, 0.05);
+  --menu-active-bg: rgba(59, 130, 246, 0.1);
+
   /* 科技感主题色 - 浅色 */
   --accent-primary: #0891b2;
   --accent-secondary: #7c3aed;
@@ -687,6 +747,8 @@ function updateThemeClass() {
   --app-bg: #f0f4f8;
   --card-bg: rgba(255, 255, 255, 0.85);
   --card-border: rgba(8, 145, 178, 0.1);
+  /* 背景遮罩：浅色模式下底部更亮、顶部更透，从底部到顶部逐渐淡化 */
+  /* --panel-overlay: linear-gradient(to top, rgba(240, 244, 248, 0.85) 0%, rgba(255, 255, 255, 0.15) 100%); */
   --card-shadow:
     0 0 0 1px rgba(8, 145, 178, 0.03), 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.06);
   --card-shadow-hover:

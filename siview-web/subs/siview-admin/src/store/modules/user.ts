@@ -187,14 +187,6 @@ export const useUserStore = defineStore({
         // 对明文密码加密传输
         payload.password = encryptPassword(payload.password, secretKey)
 
-        // mock
-        // const response1 = { success: true, data: { accessToken: '12123232', expiresIn: 3333333 } }
-        // if (response1.success && response1.data) {
-        //   const { accessToken, expiresIn } = response1.data;
-        //   // set baseToken
-        //   Storage.set(createAccessTokenKey(AppKeyEnum.SIVIEW_BASE), accessToken, expiresIn);
-        //   return true;
-        // }
 
         // 请求登陆接口
         window.$loading.start('正在登录...')
@@ -202,10 +194,10 @@ export const useUserStore = defineStore({
         try {
           const response = await login(payload)
           if (response.success && response.data) {
-            const { accessToken, expiresIn, user } = response.data
+            const { baseToken, expiresIn, user } = response.data
 
             // set baseToken
-            Storage.set(createAccessTokenKey(AppKeyEnum.SIVIEW_BASE), accessToken, expiresIn)
+            Storage.set(createAccessTokenKey(AppKeyEnum.SIVIEW_BASE), baseToken, expiresIn)
             // set userInfo
             // todo user信息不够，需要另一个gateway接口获取才可以
 
@@ -299,15 +291,16 @@ export const useUserStore = defineStore({
         console.log('[UserStore] 开始请求 appToken:', { appKey, baseTokenExists: !!baseToken })
         const response = await getAppToken({ appKey })
 
-        if (response.success && response.data?.accessToken) {
-          const { accessToken } = response.data
+        if (response.success && response.data?.appTokenInfo
+        ) {
+          const { token: appToken } = response.data.appTokenInfo
 
           // 保存 appToken 到 subAppInfoStore（内部会同步保存到 localStorage）
-          subAppInfoStore.setAppToken(accessToken)
+          subAppInfoStore.setAppToken(appToken)
 
           console.log('[UserStore] appToken 获取成功:', {
             appKey,
-            accessTokenExists: !!accessToken,
+            accessTokenExists: !!appToken,
           })
 
           return true

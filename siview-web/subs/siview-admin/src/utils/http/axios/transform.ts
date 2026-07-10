@@ -7,7 +7,7 @@ import { createAccessTokenKey } from '@/utils/token'
 import { ResultEnum, RequestEnum, HttpStatusEnum, ErrorMessageEnum, AppKeyEnum } from '@/enums'
 import { PROJECT_CORE_API_PATH, PROJECT_SIGN_HEADER } from '@/enums/project/project-core-enums'
 import { joinTimestamp, formatRequestDate } from './util'
-import { ForbiddenRoute, UnauthorizedRoute, jumpRoute, toLoginPage } from '@/router'
+import { ForbiddenRoute, jumpRoute, toLoginPage } from '@/router'
 import { assign, omit } from 'lodash-es'
 import { useGlobSetting } from '@/hooks'
 import { useSubAppInfoStoreWithOut } from '@/store/modules/subAppInfo'
@@ -131,7 +131,7 @@ const transform: AxiosTransform = {
       }
     }
 
-    // 项目核心请求自动注入项目标识头（X-Project-Sign）
+    // 项目核心模块的请求自动注入项目标识头（X-Project-Sign）
     if (url.includes(PROJECT_CORE_API_PATH)) {
       const projectSign = useProjectCoreStoreWithOut().getProjectSign
       if (projectSign) {
@@ -257,9 +257,13 @@ function handleHttpError(res: AxiosResponse, showErrorMessage = true) {
   if (HttpStatusEnum.UNAUTHORIZED === status) {
     message = ErrorMessageEnum.UNAUTHORIZED
     console.error('Unauthorized Error - Token可能过期或无效')
-    jumpRoute({
-      name: UnauthorizedRoute.name,
-    })
+    // jumpRoute({
+    //   name: UnauthorizedRoute.name,
+    // })
+    toLoginPage()
+
+    return
+
   } else if (HttpStatusEnum.FORBIDDEN === status) {
     message = ErrorMessageEnum.FORBIDDEN
     jumpRoute({

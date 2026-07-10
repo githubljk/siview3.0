@@ -243,6 +243,7 @@ async function loadData() {
   loading.value = true
   try {
     const { data } = await getAppBranchListByAppKey(currentAppKey.value)
+    debugger
     data?.branches?.forEach(item => ((item as AppBranchListVO).appName = data.appName))
     tableData.value = (data?.branches as AppBranchListVO[]) || []
 

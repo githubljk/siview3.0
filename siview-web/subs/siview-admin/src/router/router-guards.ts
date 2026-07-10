@@ -1,4 +1,4 @@
-import type { RouteRecordRaw, Router } from 'vue-router'
+import type { Router } from 'vue-router'
 import { useAsyncRouteStoreWithOut } from '@/store/modules/asyncRoute'
 import { whiteList, LoginRoute } from '@/router'
 import { ProjectCardRoute } from './constant'
@@ -9,7 +9,7 @@ import { AppKeyEnum } from '@/enums'
 // 子应用信息 store
 import { useSubAppInfoStoreWithOut, } from '@/store/modules/subAppInfo'
 
-import { DEFAULT_ROUTE_PREFIX, PROJECT_ADMIN_ROOT_ROUTE_NAME } from './constant'
+import { DEFAULT_ROUTE_PREFIX } from './constant'
 
 /**
  * 子应用路由前缀
@@ -47,16 +47,16 @@ async function loadRoutes(router: Router, routeStore: ReturnType<typeof useAsync
   console.log('[子应用] 动态路由生成完成1111', routes, isEmpty(routes))
 
   if (!isEmpty(routes)) {
-    // 移除 sub-app-root（空壳），用包含动态子路由的新版本替换
-    router.removeRoute(PROJECT_ADMIN_ROOT_ROUTE_NAME)
+    // // 移除 sub-app-root（空壳），用包含动态子路由的新版本替换
+    // router.removeRoute(PROJECT_ADMIN_ROOT_ROUTE_NAME)
 
     // 重新注册 sub-app-root，包含动态子路由
-    router.addRoute({
-      path: '/project-admin',
-      name: PROJECT_ADMIN_ROOT_ROUTE_NAME,
-      component: () => import('@/layout/project-admin/BaseLayout.vue'),
-      children: routes as RouteRecordRaw[],
-    } as RouteRecordRaw)
+    // router.addRoute({
+    //   path: '/project-admin',
+    //   name: PROJECT_ADMIN_ROOT_ROUTE_NAME,
+    //   component: () => import('@/layout/project-admin/BaseLayout.vue'),
+    //   children: routes as RouteRecordRaw[],
+    // } as RouteRecordRaw)
 
     // 打印注册后的路由表（调试）
     const allRoutes = router.getRoutes()
@@ -128,7 +128,7 @@ export function createRouterGuards(router: Router) {
   router.beforeEach(async (to, from) => {
     // 路径是 ‘/’, 则跳转至项目卡片页 ‘project-card’ 路由
     if (to.path === '/') {
-      console.log('======ProjectCardPage', ProjectCardRoute)
+
       return { name: ProjectCardRoute.name, replace: true }
     }
 
@@ -153,6 +153,11 @@ export function createRouterGuards(router: Router) {
     //   // 更好的方式是让路由自然失败，基座应用会接管
     //   return true  // 放行，路由不匹配会自然失败
     // }
+
+
+    // 打印注册后的路由表（调试）
+    const allRoutes = router.getRoutes()
+    console.log('[子应用] 注册后的完整路由表:', allRoutes.map(r => ({ path: r.path, name: r.name })))
 
     // 1. 无 token 时，跳过菜单加载
     if (!checkToken()) {
@@ -198,11 +203,15 @@ export function createRouterGuards(router: Router) {
     if (whiteList.includes(to.name as string)) {
       return true
     }
+
+
     // // 4. 加载菜单
     if (routeStore.getToUpdateMenus) {
       try {
         console.log('[子应用] 加载菜单和路由...')
         const firstRoutePath = await loadMenuAndRoutes(router)
+
+
 
         // 加载完成后，重定向到第一个动态路由
         if (firstRoutePath) {

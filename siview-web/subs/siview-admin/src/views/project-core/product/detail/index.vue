@@ -41,13 +41,13 @@
     <NCard class="tabs-card">
       <NTabs type="line" animated>
         <NTabPane name="attribute" tab="产品属性">
-          <AttributeTab :product-id="productId" />
+          <AttributeTab :product-id="productId" :key="`attr-${productId}`" />
         </NTabPane>
         <NTabPane name="command" tab="产品指令">
-          <CommandTab :product-id="productId" />
+          <CommandTab :product-id="productId" :key="`cmd-${productId}`" />
         </NTabPane>
         <NTabPane name="event" tab="产品事件">
-          <EventTab :product-id="productId" />
+          <EventTab :product-id="productId" :key="`evt-${productId}`" />
         </NTabPane>
       </NTabs>
     </NCard>
@@ -68,17 +68,21 @@ import { STATUS_LABEL, STATUS_TAG_TYPE } from '@/enums'
 const router = useRouter()
 const route = useRoute()
 
-/** 路由参数：产品 ID */
-const productId = Number(route.params.productId)
+/** 路由参数：产品 ID（响应式，query 变化时自动重新加载） */
+const productId = computed(() => Number(route.query.productId))
 
 const product = ref<ProductVO>()
 const productTypeName = ref('')
 
 /** 加载产品详情 */
 async function loadProduct() {
-  if (!productId) return
+  const id = productId.value
+  if (!id) return
+  // 切换产品时先清空旧数据，避免展示上一个产品信息
+  product.value = undefined
+  productTypeName.value = ''
   try {
-    const { data } = await getProductDetail(productId)
+    const { data } = await getProductDetail(id)
     product.value = data
     // 优先使用嵌套返回的产品类型名，否则按 productTypeId 单独查询
     if (data?.productType?.name) {
@@ -106,9 +110,8 @@ function goBack() {
   router.back()
 }
 
-onMounted(() => {
-  loadProduct()
-})
+// 监听路由 query 中 productId 变化，进入页面或切换产品时重新请求详情
+watch(productId, () => loadProduct(), { immediate: true })
 </script>
 
 <style scoped>

@@ -50,7 +50,17 @@
 </template>
 
 <script setup lang="ts">
-import { NCard, NButton, NSpace, NDataTable, NTag, NSpin, NInput, NSelect, NPopconfirm } from 'naive-ui'
+import {
+  NCard,
+  NButton,
+  NSpace,
+  NDataTable,
+  NTag,
+  NSpin,
+  NInput,
+  NSelect,
+  NPopconfirm,
+} from 'naive-ui'
 import { h } from 'vue'
 import { useRouter } from 'vue-router'
 import { debounce } from 'lodash-es'
@@ -59,7 +69,7 @@ import { listProduct, deleteProduct } from '@/api/project-core/product'
 import { listProductType } from '@/api/project-core/product-type'
 import type { ProductVO, ProductTypeVO } from '/#/type/project'
 import type { DataTableColumns, SelectOption } from 'naive-ui'
-import { STATUS_LABEL, STATUS_TAG_TYPE, StatusEnum } from '@/enums'
+import { STATUS_LABEL, STATUS_TAG_TYPE, StatusEnum, dynamicRouteEnum } from '@/enums'
 
 const router = useRouter()
 
@@ -216,7 +226,10 @@ function openAddModal() {
 }
 
 function openDetail(row: ProductVO) {
-  router.push(`/project-core/product/detail/${row.id}`)
+  router.push({
+    path: dynamicRouteEnum.PRODUCT_DETAIL_PATH,
+    query: { productId: row.id?.toString() },
+  })
 }
 
 function openEditModal(row: ProductVO) {

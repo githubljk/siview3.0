@@ -2,8 +2,18 @@ import { http } from '@/utils/http/axios'
 
 /** 获取子应用 appToken 响应类型 */
 export interface AppTokenResponse {
-  accessToken: string
-  expiresIn: number
+  baseTokenInfo: {
+    token: string
+    expiresIn: number;
+    type: string;
+    jti: string
+  };
+  appTokenInfo: {
+    token: string
+    expiresIn: number;
+    type: string;
+    jti: string
+  }
 }
 
 /**
@@ -13,8 +23,7 @@ export interface AppTokenResponse {
  */
 export function getAppToken(data: { appKey: string }) {
   return http.request<AppTokenResponse>({
-    url: `/token/grant`,
+    url: `/token/grant/${data.appKey}`,
     method: 'POST',
-    data,
   })
 }

@@ -76,3 +76,9 @@ export function isBaseAppInternalRoute(fullPath: string, baseAppRoutes: string[]
   const routeSegment = fullPath.slice(BASE_APP_PREFIX.length).split('/').filter(Boolean)[0]
   return baseAppRoutes.some(route => route.startsWith(`/${routeSegment}`))
 }
+
+
+// 动态路由路径
+export const dynamicRouteEnum = {
+  PRODUCT_DETAIL_PATH: '/project-core/product-root/product-detail', // 产品详情页面路径
+}

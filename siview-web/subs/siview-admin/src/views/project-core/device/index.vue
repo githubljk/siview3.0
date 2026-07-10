@@ -44,7 +44,7 @@
           :row-key="(row: DeviceVO) => row.id!"
           :expanded-keys="expandedKeys"
           :bordered="false"
-          :scroll-x="1300"
+          :scroll-x="1400"
           @update:expanded-keys="(keys: number[]) => (expandedKeys = keys)"
         />
       </NSpin>
@@ -61,8 +61,19 @@
 </template>
 
 <script setup lang="ts">
-import { NCard, NButton, NSpace, NDataTable, NTag, NSpin, NInput, NSelect, NPopconfirm } from 'naive-ui'
+import {
+  NCard,
+  NButton,
+  NSpace,
+  NDataTable,
+  NTag,
+  NSpin,
+  NInput,
+  NSelect,
+  NPopconfirm,
+} from 'naive-ui'
 import { h } from 'vue'
+import { useRouter } from 'vue-router'
 import { debounce } from 'lodash-es'
 import DeviceFormModal from './DeviceFormModal.vue'
 import { listDeviceTree, deleteDevice } from '@/api/project-core/device'
@@ -77,6 +88,8 @@ import {
   DEVICE_TYPE_LABEL,
   DEVICE_TYPE_TAG_TYPE,
 } from '@/enums'
+
+const router = useRouter()
 
 const loading = ref(false)
 const tableData = ref<DeviceVO[]>([])
@@ -117,8 +130,10 @@ function filterTree(nodes: DeviceVO[]): DeviceVO[] {
   for (const node of nodes) {
     const children = node.children ? filterTree(node.children) : []
     const matchName = !searchName.value || node.name.includes(searchName.value)
-    const matchType = searchDeviceType.value === undefined || node.deviceType === searchDeviceType.value
-    const matchProduct = searchProductId.value === undefined || node.productId === searchProductId.value
+    const matchType =
+      searchDeviceType.value === undefined || node.deviceType === searchDeviceType.value
+    const matchProduct =
+      searchProductId.value === undefined || node.productId === searchProductId.value
     if ((matchName && matchType && matchProduct) || children.length > 0) {
       result.push({ ...node, children: children.length > 0 ? children : node.children })
     }
@@ -128,7 +143,11 @@ function filterTree(nodes: DeviceVO[]): DeviceVO[] {
 
 /** 过滤后的树形数据 */
 const filteredTableData = computed(() => {
-  if (!searchName.value && searchDeviceType.value === undefined && searchProductId.value === undefined) {
+  if (
+    !searchName.value &&
+    searchDeviceType.value === undefined &&
+    searchProductId.value === undefined
+  ) {
     return tableData.value
   }
   return filterTree(tableData.value)
@@ -177,7 +196,7 @@ const columns: DataTableColumns<DeviceVO> = [
   {
     title: '操作',
     key: 'actions',
-    width: 160,
+    width: 220,
     fixed: 'right',
     render: row =>
       h(
@@ -185,6 +204,11 @@ const columns: DataTableColumns<DeviceVO> = [
         { size: 'small' },
         {
           default: () => [
+            h(
+              NButton,
+              { size: 'small', quaternary: true, onClick: () => openDetail(row) },
+              { default: () => '详情' }
+            ),
             h(
               NButton,
               { size: 'small', quaternary: true, onClick: () => openEditModal(row) },
@@ -265,6 +289,11 @@ function openEditModal(row: DeviceVO) {
   modalMode.value = 'edit'
   modalInitialData.value = { ...row }
   showModal.value = true
+}
+
+/** 跳转到设备详情页 */
+function openDetail(row: DeviceVO) {
+  router.push({ path: `/project-core/device-root/detail`, query: { deviceId: row.id } })
 }
 
 function handleModalSubmit(success: boolean) {

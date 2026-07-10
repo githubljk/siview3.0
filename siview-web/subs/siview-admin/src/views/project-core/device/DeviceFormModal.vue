@@ -92,12 +92,7 @@
 <script setup lang="ts">
 import { NForm, NFormItem, NInput, NInputNumber, NSelect, NSwitch } from 'naive-ui'
 import { CommonModal } from '@/components/common'
-import {
-  createDevice,
-  updateDevice,
-  getDeviceDetail,
-  listDevice,
-} from '@/api/project-core/device'
+import { createDevice, updateDevice, getDeviceDetail, listDevice } from '@/api/project-core/device'
 import { listProduct } from '@/api/project-core/product'
 import type { DeviceVO, ProductVO } from '/#/type/project'
 import type { FormInst, FormRules, SelectOption } from 'naive-ui'
@@ -178,9 +173,7 @@ const rules: FormRules = {
       trigger: 'blur',
     },
   ],
-  productId: [
-    { required: true, message: '请选择来源产品', trigger: 'change' },
-  ],
+  productId: [{ required: true, type: 'number', message: '请选择来源产品', trigger: 'change' }],
 }
 
 function resetForm() {

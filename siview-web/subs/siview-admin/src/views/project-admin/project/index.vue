@@ -102,12 +102,15 @@ const pageSize = ref(10)
 const showModal = ref(false)
 const modalMode = ref<'add' | 'edit'>('add')
 const modalInitialData = ref<ProjectInfo>()
-/** 弹窗编辑成功后强制刷新整页预览图的 key */
-const previewRefreshKey = ref(0)
+
+/**
+ * 项目预览图定向刷新触发器：sign -> 计数器
+ * 仅刷新指定项目 sign 的预览图，避免编辑一个项目就重拉全表预览图
+ */
+const previewRefreshTriggers = reactive(new Map<string, number>())
 
 /** 格式化时间戳为日期字符串 */
 function formatDate(timestamp: number): string {
-  // debugger
   const date = new Date(timestamp)
   const y = date.getFullYear()
   const m = String(date.getMonth() + 1).padStart(2, '0')
@@ -120,7 +123,7 @@ const searchForm = reactive<Partial<ProjectInfo>>({
   taskStatus: undefined,
 })
 
-/** 表格列定义（用 computed 包裹，使 previewRefreshKey 变化时能触发 NDataTable 重新渲染预览图列） */
+/** 表格列定义（用 computed 包裹，使定向刷新触发器变化时能重新渲染对应行的预览图） */
 const columns = computed<DataTableColumns<ProjectInfo>>(() => [
   { title: '项目名称', key: 'name', width: 180, fixed: 'left' },
   { title: '项目标识', key: 'sign', width: 150, ellipsis: { tooltip: true } },
@@ -131,7 +134,8 @@ const columns = computed<DataTableColumns<ProjectInfo>>(() => [
     render: row =>
       h(ProjectPreviewImage, {
         sign: row.sign,
-        refreshKey: previewRefreshKey.value,
+        // 仅读取本行 sign 对应的刷新计数，父组件定向 +1 时仅触发该行重拉
+        refreshKey: previewRefreshTriggers.get(row.sign) || 0,
         width: 48,
         height: 48,
       }),
@@ -267,11 +271,13 @@ function openEditModal(row: ProjectInfo) {
   showModal.value = true
 }
 
-async function handleModalSubmit(success: boolean) {
+async function handleModalSubmit(success: boolean, sign?: string) {
   if (!success) return
   await loadData()
-  // 列表数据刷新后，强制当前页所有预览图重新拉取
-  previewRefreshKey.value++
+  // 仅刷新被编辑/新增项目的预览图，避免重拉整页所有项目的预览图
+  if (sign) {
+    previewRefreshTriggers.set(sign, (previewRefreshTriggers.get(sign) || 0) + 1)
+  }
 }
 
 async function handleDelete(sign: string) {

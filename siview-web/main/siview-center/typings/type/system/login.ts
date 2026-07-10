@@ -8,9 +8,18 @@ export interface LoginParams {
 }
 
 export interface LoginResponse {
-    jti: string;
-    accessToken: string;
-    expiresIn: number;
-    tokenType: string;
+    baseTokenInfo: {
+        jti: string;
+        token: string;
+        expiresIn: number;
+        tokenType: string;
+    };
+    appTokenInfo: {
+        jti: string;
+        token: string;
+        expiresIn: number;
+        tokenType: string;
+
+    };
     user: User
 }

@@ -32,3 +32,11 @@ export function validateBranchPreviewFile(file: File): string | null {
   }
   return null
 }
+
+/** 应用卡片分支过滤模式 */
+export enum BranchFilterModeEnum {
+  /** 主分支 */
+  MAIN = 'main',
+  /** 普通分支 */
+  NORMAL = 'normal',
+}

@@ -55,7 +55,7 @@ export const ProjectCardRoute: RouteRecordRaw = {
   },
 }
 
-// 项目详情路由
+// 项目核心路由
 export const ProjectDetailRoute: RouteRecordRaw = {
   path: '/project-core',
   name: PROJECT_CORE_ROOT_ROUTE_NAME,
@@ -65,24 +65,6 @@ export const ProjectDetailRoute: RouteRecordRaw = {
     hideBreadcrumb: true,
   },
   children: [],
-  // children: [{
-  //   path: 'role',
-  //   name: 'role',
-  //   component: ProjectRolePage,
-  //   meta: {
-  //     title: 'role',
-  //     hideBreadcrumb: true,
-  //   }
-  // },
-  // {
-  //   path: 'node',
-  //   name: 'node',
-  //   component: ProjectNodePage,
-  //   meta: {
-  //     title: 'node',
-  //     hideBreadcrumb: true,
-  //   }
-  // }]
 }
 
 

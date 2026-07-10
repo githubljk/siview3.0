@@ -31,10 +31,10 @@ export function logout() {
 }
 
 /**
- * @description: 获取用户中心令牌
+ * @description: 获取用户基座应用令牌
  */
 export function getUserToken() {
-  return http.request<{ accessToken: string }>(
+  return http.request<{ baseToken: string }>(
     {
       url: `/user/token`,
       method: 'POST',
@@ -49,7 +49,7 @@ export function getUserToken() {
  * @description: 获取用户中心令牌
  */
 export function getSiviewToken() {
-  return http.request<{ accessToken: string }>(
+  return http.request<{ baseToken: string }>(
     {
       url: `/sium/center/token`,
       method: 'POST',

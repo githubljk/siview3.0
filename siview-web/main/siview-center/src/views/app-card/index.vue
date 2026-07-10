@@ -101,15 +101,10 @@
 import { NIcon, NSpin, NEmpty, NButton } from 'naive-ui'
 import { AppstoreOutlined } from '@vicons/antd'
 import { useUserStore } from '@/store/modules/user'
+import { useAppCardStore } from '@/store/modules/appCard'
 import { useBranchPreview } from '@/hooks'
 import { loadOnClick } from '@/plugins/micro-frontend/microAppService'
 import { AppBranchTypeEnum } from '@/enums'
-import { AppKeyEnum } from '@/enums'
-
-/** 根据 appKey 判断是否为基座应用 */
-function isBaseApp(appKey: string): boolean {
-  return appKey === AppKeyEnum.SIVIEW_BASE
-}
 
 // ============================================
 // 类型
@@ -135,6 +130,7 @@ interface CardItem {
 // ============================================
 
 const userStore = useUserStore()
+const appCardStore = useAppCardStore()
 const { previewUrlMap, loadPreview, disposeAll } = useBranchPreview()
 
 // ============================================
@@ -162,11 +158,15 @@ const TILT_MAX = 15 // 最大倾斜角度
 
 const cardList = computed<CardItem[]>(() => {
   const apps = userStore.getUserApps || []
+  // 主分支模式过滤 isMain===1,普通分支模式过滤 isMain===0;基座应用也参与过滤展示
+  const targetIsMain = appCardStore.isMainMode
+    ? AppBranchTypeEnum.MAIN
+    : AppBranchTypeEnum.NORMAL
   const list: CardItem[] = []
   for (const app of apps) {
-    // 过滤掉基座应用，不在卡片列表中展示
-    if (isBaseApp(app.appKey)) continue
-    const branches = (app.branches || []).filter(b => b.url)
+    const branches = (app.branches || []).filter(
+      b => b.url && (b.isMain ?? 0) === targetIsMain
+    )
     for (const branch of branches) {
       list.push({
         appKey: app.appKey,
@@ -391,6 +391,22 @@ function formatTime(time?: string): string {
     day: '2-digit',
   })
 }
+
+// ============================================
+// 模式切换:加载新增卡片预览图
+// ============================================
+
+watch(
+  () => appCardStore.isMainMode,
+  async () => {
+    // 切换后新增的卡片(未在 loadApps 首次加载时缓存)需补拉预览图
+    await Promise.all(
+      cardList.value
+        .filter(item => item.appKey && item.branchDbId)
+        .map(item => loadPreview(item.appKey, item.branchDbId))
+    )
+  }
+)
 
 // ============================================
 // 数据加载

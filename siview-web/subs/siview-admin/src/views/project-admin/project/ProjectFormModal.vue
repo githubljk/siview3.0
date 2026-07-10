@@ -143,7 +143,8 @@ interface Props {
 
 interface Emits {
   (e: 'update:visible', value: boolean): void
-  (e: 'submit', success: boolean): void
+  /** 提交结果：success + 被编辑/新增项目的 sign（用于父组件定向刷新该项目的预览图） */
+  (e: 'submit', success: boolean, sign?: string): void
 }
 
 const props = defineProps<Props>()
@@ -248,7 +249,8 @@ async function handleConfirm() {
     }
 
     emit('update:visible', false)
-    emit('submit', true)
+    // 回传 sign，父组件定向刷新该项目的预览图（而非全表刷新）
+    emit('submit', true, submitData.sign)
   } catch (error: any) {
     console.error('提交失败:', error)
     const errorMsg = Array.isArray(error)

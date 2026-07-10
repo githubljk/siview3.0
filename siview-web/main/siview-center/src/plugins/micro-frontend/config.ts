@@ -27,10 +27,10 @@ export async function getAppToken(appKey: string): Promise<string> {
 
   try {
     const resp = await requestAppToken({ appKey })
-    if (resp?.success && resp.data?.accessToken) {
-      const { accessToken, expiresIn } = resp.data
-      saveAppToken(appKey, accessToken, expiresIn)
-      return accessToken
+    if (resp?.success && resp.data?.baseTokenInfo) {
+      const { baseTokenInfo } = resp.data
+      saveAppToken(appKey, baseTokenInfo.token, baseTokenInfo.expiresIn)
+      return baseTokenInfo.token
     }
     console.warn('[config] appToken 请求失败:', resp)
   } catch (e) {

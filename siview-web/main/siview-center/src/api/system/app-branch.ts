@@ -11,7 +11,7 @@ const PREFIX = "/siview/platform/app";
  */
 export function getAppBranchDetail(id: number) {
   return http.request<AppBranchVO>({
-    url: `/siview/platform/branch/${id}`,
+    url: `/siview/platform/branch/detail/${id}`,
     method: "GET",
   });
 }
@@ -64,7 +64,7 @@ export function getAppBranchList(data: Pick<AppBranchVO, "isMain" | "status">) {
  */
 export function getAppBranchListByAppKey(appKey: string) {
   return http.request<AppVO>({
-    url: `${PREFIX}/${appKey}`,
+    url: `${PREFIX}/detail/${appKey}`,
     method: "GET",
   });
 }

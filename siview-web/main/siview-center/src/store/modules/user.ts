@@ -210,9 +210,9 @@ export const useUserStore = defineStore({
         try {
           const response = await login(payload)
           if (response.success && response.data) {
-            const { accessToken, expiresIn, user } = response.data
+            const { baseTokenInfo, user } = response.data
             //保存 baseToken、expiresIn (是有效时长86400秒,一天）
-            Storage.set(createAccessTokenKey(AppKeyEnum.SIVIEW_BASE), accessToken, expiresIn)
+            Storage.set(createAccessTokenKey(AppKeyEnum.SIVIEW_BASE), baseTokenInfo.token, baseTokenInfo.expiresIn)
             // 设置 userInfo 信息
             this.setUserInfo(user)
             this.markUserInfoUpdated()

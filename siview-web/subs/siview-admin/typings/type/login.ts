@@ -13,7 +13,7 @@ export interface LoginParams {
 
 export interface LoginResponse {
   jti: string;
-  accessToken: string;
+  baseToken: string;
   expiresIn: number;
   tokenType: string;
   user: User

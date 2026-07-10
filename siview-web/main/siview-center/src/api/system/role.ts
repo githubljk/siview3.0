@@ -58,7 +58,7 @@ export function getAllRoles() {
  */
 export function getRoleDetail(id: number) {
   return http.request<Role>({
-    url: `${PREFIX}/${id}`,
+    url: `${PREFIX}/detail/${id}`,
     method: 'GET',
   })
 }
