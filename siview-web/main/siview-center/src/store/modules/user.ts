@@ -6,7 +6,7 @@ import { createStorage } from '@/utils/storage'
 import { encryptPassword } from '@/utils/cryptoJS'
 import { store } from '@/store'
 // import { getUserDetail, } from '@/api/system/user'
-import { login, logout as doLogout, getUserInfo, getUserApps } from '@/api/system/login'
+import { login, logout as doLogout, getUserInfo, getUserApps, branchLogin as branchLoginApi } from '@/api/system/login'
 import { getUserAvatar } from '@/api/system/user'
 import { useAsyncRouteStoreWithOut } from './asyncRoute'
 import { AppKeyEnum, ClientIdEnum } from '@/enums'
@@ -16,6 +16,7 @@ import { toLoginPage } from '@/router'
 // import appManager from '@/plugins/app-manager'
 import { find, reduce, toUpper, uniq } from 'lodash-es'
 import { useBasicSetting, useSystemSetting } from '@/hooks'
+import { saveAppToken } from '@/utils/token-storage'
 
 
 import { cloneDeep } from 'lodash-es';
@@ -231,6 +232,50 @@ export const useUserStore = defineStore({
       } catch (error) {
         console.error(error)
         window.$message.error('获取令牌失败,请重新登录')
+        return false
+      }
+    },
+    /**
+     * 分支登录 — 一次登录拿到 baseToken + appToken
+     * @param params 用户名密码
+     * @param pathParams appKey 和 branchKey
+     */
+    async branchLogin(
+      params: OptionalPick<LoginParams, 'username' | 'password', 'code' | 'uuid'>,
+      pathParams: { appKey: string; branchKey: string },
+    ): Promise<boolean> {
+      try {
+        if (!params) return false
+        const { loginSetting } = useSystemSetting()
+        const payload = cloneDeep(params)
+        const secretKey = loginSetting.passwordSecretKey
+        payload.password = encryptPassword(payload.password, secretKey)
+
+        window.$loading.start('正在登录...')
+        try {
+          const response = await branchLoginApi(payload, pathParams)
+          if (response.success && response.data) {
+            const { baseTokenInfo, appTokenInfo, user } = response.data
+            // 保存 baseToken
+            Storage.set(createAccessTokenKey(AppKeyEnum.SIVIEW_BASE), baseTokenInfo.token, baseTokenInfo.expiresIn)
+            // 保存 appToken（分支登录直接返回，无需再调 /token/grant）
+            saveAppToken(pathParams.appKey, appTokenInfo.token, appTokenInfo.expiresIn)
+            this.setUserInfo(user)
+            this.markUserInfoUpdated()
+            await this.requestUserAvatar()
+            window.$loading.stop()
+            return true
+          }
+          window.$loading.stop()
+          return false
+        } catch (error) {
+          console.log('分支登陆报错', error)
+          window.$loading.stop()
+          return false
+        }
+      } catch (error) {
+        console.error(error)
+        window.$message.error('分支登录失败,请重试')
         return false
       }
     },

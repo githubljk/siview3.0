@@ -58,9 +58,10 @@ body {
   background: #475569;
 }
 
-/* 全局马赛克背景效果 */
+/* 全局马赛克背景效果：浅灰白背景 + 均匀深灰圆点网格（所有主题统一） */
 .mosaic-bg {
   position: relative;
+  background-color: #f5f6f7;
 }
 
 .mosaic-bg::before {
@@ -71,17 +72,13 @@ body {
   right: 0;
   bottom: 0;
   background-image: radial-gradient(
-    1px 1px at 50% 50%,
-    rgba(255, 255, 255, 0.08) 100%,
+    0.7px 0.7px at 50% 50%,
+    rgba(71, 85, 105, 0.3) 100%,
     transparent 0
   );
-  background-size: 3px 3px;
+  background-size: 18px 18px;
   pointer-events: none;
   z-index: 0;
-}
-
-:root.light .mosaic-bg::before {
-  background-image: radial-gradient(1px 1px at 50% 50%, rgba(0, 0, 0, 0.05) 100%, transparent 0);
 }
 
 .mosaic-bg > * {

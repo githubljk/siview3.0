@@ -324,7 +324,6 @@ function updateThemeClass() {
 
 .sv-base-content {
   padding: 20px;
-  background: var(--sv-content-bg);
   min-height: calc(100vh - 56px);
   position: relative;
 }

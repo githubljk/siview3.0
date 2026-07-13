@@ -72,6 +72,15 @@ export const LoginRoute: AppRouteRecordRaw = {
   },
 }
 
+export const BranchLoginRoute: AppRouteRecordRaw = {
+  path: '/login/:appKey/:branchKey',
+  name: 'branchLogin',
+  component: () => import('@/views/branch-login.vue'),
+  meta: {
+    title: '分支登录 | SiView',
+  },
+}
+
 // export const AppRoute: AppRouteRecordRaw = {
 //   path: `/${BasePathEnum.APP}/:appName`,
 //   name: 'app-frame',
@@ -197,7 +206,7 @@ export const ServerErrorRoute: AppRouteRecordRaw = {
 // }
 
 // 路由白名单
-export const whiteList: RouteRecordName[] = [LoginRoute.name]
+export const whiteList: RouteRecordName[] = [LoginRoute.name, BranchLoginRoute.name]
 
 /**
  * 基座应用路径前缀

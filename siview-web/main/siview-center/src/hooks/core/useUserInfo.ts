@@ -44,6 +44,11 @@ export function useUserInfo(keyField: 'userId' | 'name' = 'userId') {
     params: Parameters<typeof userStore.login>[0],
   ) => userStore.login(params)
 
+  const branchLogin = (
+    params: Parameters<typeof userStore.login>[0],
+    pathParams: { appKey: string; branchKey: string },
+  ) => userStore.branchLogin(params, pathParams)
+
   const logout = () => userStore.logout()
 
   const refreshToken = throttle(userStore.requestBaseToken, 30000)
@@ -94,6 +99,7 @@ export function useUserInfo(keyField: 'userId' | 'name' = 'userId') {
     requestBaseToken,
     clear,
     login,
+    branchLogin,
     logout,
     requestUserInfo,
     requestUserList,

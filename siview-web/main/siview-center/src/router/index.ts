@@ -5,6 +5,7 @@ import { createRouterGuards } from "./router-guards";
 import { createMicroAppGuard } from "./guards/microAppGuard";
 import {
   LoginRoute,
+  BranchLoginRoute,
   RedirectRoute,
   NotFoundErrorRoute,
   UnauthorizedRoute,
@@ -39,6 +40,8 @@ const routes: RouteRecordRaw[] = [
       requiresAuth: false,
     },
   },
+  // 分支登录路由 - /login/:appKey/:branchKey
+  BranchLoginRoute as RouteRecordRaw,
   // 独立路由 - 应用卡片页面
   {
     path: BASE_APP_ROUTE_PREFIX,

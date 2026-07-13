@@ -227,6 +227,21 @@ const cardRegisteredEntry = new Map<string, string>()
  */
 const retryGeneration = new Map<string, number>()
 
+/**
+ * entry 覆盖：外部（分支登录等）指定的「目标分支 entry」。
+ * bootstrapFromUrl 优先使用此值，命中后清除并由 afterMount 持久化。
+ */
+const pendingEntryOverride = new Map<string, string>()
+
+/**
+ * 设置 entry 覆盖：让下次 bootstrapFromUrl 使用指定分支的 entry。
+ * @param appKey 子应用标识
+ * @param entryUrl 目标分支的 entry URL（经 extractEntryUrl 处理）
+ */
+export function setPendingEntryOverride(appKey: string, entryUrl: string): void {
+  pendingEntryOverride.set(appKey, entryUrl)
+}
+
 /** 每个 appKey 当前激活的 cardKey（用于路由离开时查找对应卡片卸载）。 */
 const activeCardKeys = new Map<string, string>()
 
@@ -597,17 +612,22 @@ export async function bootstrapFromUrl(toPath: string): Promise<void> {
   const app = userStore.getUserApps.find(a => a.appKey === appKey)
   if (!app) return
 
-  // 刷新优先复用上次成功加载的 entry（直接 localStorage 持久化，不依赖 Pinia 时序）
-  // 否则回退到 branches[0].url。
+  // entry 优先级：pendingOverride（分支登录指定）> persistedEntry（上次成功）> branches[0]
+  const override = pendingEntryOverride.get(appKey)
   const persistedEntry = getPersistedEntry(appKey)
   const fallbackEntry = extractEntryUrl(app.branches?.[0]?.url || null)
-  const entryUrl = persistedEntry || fallbackEntry
+  const entryUrl = override || persistedEntry || fallbackEntry
   if (!entryUrl) {
     window.$message?.error(`子应用 ${appKey} 入口地址无效`)
     return
   }
+  // 消费 override：清除暂存。成功挂载后由 afterMount -> notifyMounted 持久化。
+  if (override) {
+    pendingEntryOverride.delete(appKey)
+    console.log(`[microAppService] bootstrapFromUrl 使用 override entry: ${appKey} -> ${entryUrl}`)
+  }
   console.log(
-    `[microAppService] bootstrapFromUrl appKey=${appKey} entry=${entryUrl} (source=${persistedEntry ? 'persisted' : 'fallback'})`,
+    `[microAppService] bootstrapFromUrl appKey=${appKey} entry=${entryUrl} (source=${override ? 'override' : persistedEntry ? 'persisted' : 'fallback'})`,
   )
 
   const cardKey = toCardKey(appKey, entryUrl)
@@ -641,6 +661,48 @@ export async function bootstrapFromUrl(toPath: string): Promise<void> {
     console.error('[microAppService] bootstrapFromUrl 失败:', err)
     handleCardLoadError(cardKey, appKey, extractErrorMessage(err))
   }
+}
+
+/**
+ * 解析分支 entry 并设置覆盖：供路由守卫（已登录路径）和分支登录视图调用。
+ * 1. 确保 userApps 就绪
+ * 2. 按 appKey 找 app，按 branchKey 找 branch，提取 entry
+ * 3. 设置 pendingEntryOverride
+ * @returns true 表示成功解析并设置覆盖；false 表示 appKey/branchKey 无效
+ */
+export async function prepareBranchEntry(appKey: string, branchKey: string): Promise<boolean> {
+  if (!appKey || !branchKey) return false
+
+  const userStore = useUserStoreWithOut()
+  if (!userStore.getUserApps?.length) {
+    try {
+      await userStore.requestUserApps()
+    } catch (e) {
+      console.warn('[microAppService] prepareBranchEntry: requestUserApps 失败:', e)
+      return false
+    }
+  }
+
+  const app = userStore.getUserApps.find(a => a.appKey === appKey)
+  if (!app) {
+    console.warn(`[microAppService] prepareBranchEntry: 未找到 appKey=${appKey}`)
+    return false
+  }
+
+  const branch = app.branches?.find(b => b.branchKey === branchKey)
+  if (!branch) {
+    console.warn(`[microAppService] prepareBranchEntry: 未找到 branchKey=${branchKey}`)
+    return false
+  }
+
+  const entryUrl = extractEntryUrl(branch.url || null)
+  if (!entryUrl) {
+    console.warn(`[microAppService] prepareBranchEntry: entry 无效 appKey=${appKey} branchKey=${branchKey}`)
+    return false
+  }
+
+  setPendingEntryOverride(appKey, entryUrl)
+  return true
 }
 
 // ============================================================

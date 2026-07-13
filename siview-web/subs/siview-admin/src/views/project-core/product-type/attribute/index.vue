@@ -84,8 +84,8 @@ import { DATA_TYPE_LABEL, DataTypeEnum } from '@/enums'
 const router = useRouter()
 const route = useRoute()
 
-/** 路由参数：产品类型 ID */
-const typeId = Number(route.params.typeId)
+/** 路由 query 参数：产品类型 ID */
+const typeId = Number(route.query.productTypeId)
 const typeName = ref('')
 
 const loading = ref(false)

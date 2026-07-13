@@ -3,9 +3,11 @@ import { useAsyncRouteStoreWithOut } from "@/store/modules/asyncRoute";
 import { useMicroAppStoreWithOut } from "@/store/modules/microApp";
 import { useUserStoreWithOut } from "@/store/modules/user";
 import { whiteList, LoginRoute, NotFoundErrorRoute } from "@/router";
+import { BranchLoginRoute } from '@/router/constant';
 import { isEmpty } from "lodash-es";
 import { useUserInfo } from "@/hooks";
 import { startQiankun } from "@/plugins/micro-frontend/registerApps";
+import { prepareBranchEntry } from '@/plugins/micro-frontend/microAppService'
 import { AppKeyEnum } from "@/enums";
 import { extractChildAppKey } from '@/utils/router-helper'
 import { DEAFAULT_ROUTE_PATH_AFTER_LOGIN } from '@/router/constant'
@@ -76,6 +78,21 @@ export function createRouterGuards(router: Router) {
       }
       clear();
       return { path: LoginRoute.path, replace: true };
+    }
+
+    // 分支登录路由：已登录则直接进入子应用（未登录已在上方白名单放行）
+    if (to.name === BranchLoginRoute.name) {
+      const appKey = to.params.appKey as string
+      const branchKey = to.params.branchKey as string
+      try {
+        const ok = await prepareBranchEntry(appKey, branchKey)
+        if (ok) {
+          return { path: `${BASE_PATH}/${appKey}/`, replace: true }
+        }
+      } catch (e) {
+        console.warn('[路由守卫] prepareBranchEntry 失败:', e)
+      }
+      return { path: BASE_PATH, replace: true }
     }
 
     if (to.path === LoginRoute.path) {

@@ -13,7 +13,9 @@
               </span>
               <div v-if="isEditing" class="avatar-overlay">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.996.996 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
+                  <path
+                    d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.996.996 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"
+                  />
                 </svg>
               </div>
             </div>
@@ -39,9 +41,7 @@
 
           <!-- 操作按钮 -->
           <div class="profile-actions">
-            <NButton v-if="!isEditing" type="primary" @click="enterEditMode">
-              编辑资料
-            </NButton>
+            <NButton v-if="!isEditing" type="primary" @click="enterEditMode"> 编辑资料 </NButton>
             <template v-else>
               <NButton type="primary" :loading="submitLoading" @click="handleSubmit">
                 保存
@@ -73,11 +73,15 @@
           </div>
           <div class="info-item">
             <span class="info-label">性别</span>
-            <span class="info-value">{{ formatLabel(DictTypeEnum.SYS_USER_SEX_ENUM,userInfo?.sex) }}</span>
+            <span class="info-value">{{
+              formatLabel(DictTypeEnum.SYS_USER_SEX_ENUM, userInfo?.sex)
+            }}</span>
           </div>
           <div class="info-item">
             <span class="info-label">用户类型</span>
-            <span class="info-value">{{ formatLabel(DictTypeEnum.SYS_USER_TYPE_ENUM,userInfo?.userType) }}</span>
+            <span class="info-value">{{
+              formatLabel(DictTypeEnum.SYS_USER_TYPE_ENUM, userInfo?.userType)
+            }}</span>
           </div>
           <div class="info-item span-full">
             <span class="info-label">备注</span>
@@ -121,7 +125,11 @@
 
             <NGridItem>
               <NFormItem label="性别">
-                <NSelect v-model:value="formValue.sex" :options="getSexOptions" placeholder="请选择性别" />
+                <NSelect
+                  v-model:value="formValue.sex"
+                  :options="getSexOptions"
+                  placeholder="请选择性别"
+                />
               </NFormItem>
             </NGridItem>
 
@@ -169,9 +177,10 @@ import { SexEnum, UserTypeEnum, DictTypeEnum } from '@/enums'
 import { useUserInfo, useDict } from '@/hooks'
 
 const { getUserInfo, requestUserInfo } = useUserInfo()
-const {createOptions, formatLabel} = useDict(DictTypeEnum.SYS_USER_SEX_ENUM,DictTypeEnum.SYS_USER_TYPE_ENUM)
-
-
+const { createOptions, formatLabel } = useDict(
+  DictTypeEnum.SYS_USER_SEX_ENUM,
+  DictTypeEnum.SYS_USER_TYPE_ENUM
+)
 
 const pageLoading = ref(false)
 const submitLoading = ref(false)
@@ -182,8 +191,6 @@ const avatarUrl = ref('')
 const profileData = ref<User | null>(null)
 
 const userInfo = computed(() => profileData.value || getUserInfo.value)
-
-
 
 const getSexOptions = computed(() => createOptions(DictTypeEnum.SYS_USER_SEX_ENUM, true))
 
@@ -209,7 +216,6 @@ const rules: FormRules = {
   phoneNumber: [{ pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号码', trigger: 'blur' }],
 }
 
-
 // 用户类型转文本：保留备用，当前未使用
 // function getUserTypeText(type?: string): string {
 //   if (type === UserTypeEnum.SYSTEM) return '系统用户'
@@ -219,18 +225,17 @@ const rules: FormRules = {
 
 /** 加载头像 */
 async function loadAvatar() {
-  if(userInfo.value?.userName){
+  if (userInfo.value?.userName) {
     try {
-    const blob = await getUserAvatar(userInfo.value?.userName)
-    if (blob instanceof Blob && blob.size > 0) {
-      if (avatarUrl.value) URL.revokeObjectURL(avatarUrl.value)
-      avatarUrl.value = URL.createObjectURL(blob)
+      const blob = await getUserAvatar(userInfo.value?.userName)
+      if (blob instanceof Blob && blob.size > 0) {
+        if (avatarUrl.value) URL.revokeObjectURL(avatarUrl.value)
+        avatarUrl.value = URL.createObjectURL(blob)
+      }
+    } catch {
+      // 头像不存在时静默处理
     }
-  } catch {
-    // 头像不存在时静默处理
   }
-  }
-
 }
 
 /** 进入编辑模式 */
@@ -261,10 +266,15 @@ async function handleSubmit() {
     submitLoading.value = true
 
     const { success } = await updateUser(formValue as User)
+    debugger
     if (success) {
       window.$message?.success('保存成功')
       await requestUserInfo()
       isEditing.value = false
+    } else {
+      window.$message?.error('保存失败')
+      submitLoading.value = false
+      return
     }
   } catch (error) {
     if (error !== false) {

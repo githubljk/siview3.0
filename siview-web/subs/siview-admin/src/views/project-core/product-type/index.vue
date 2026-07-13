@@ -54,6 +54,7 @@ import { listProductType, deleteProductType } from '@/api/project-core/product-t
 import type { ProductTypeVO } from '/#/type/project'
 import type { DataTableColumns } from 'naive-ui'
 import { STATUS_LABEL, STATUS_TAG_TYPE, StatusEnum } from '@/enums'
+import { ProductTypeAttributeRoutePath, DeviceDetailRoutePath } from '@/router/constant'
 
 const router = useRouter()
 
@@ -209,7 +210,10 @@ function openEditModal(row: ProductTypeVO) {
 /** 进入属性管理页面 */
 function goAttribute(row: ProductTypeVO) {
   if (!row.id) return
-  router.push(`/project-core/product-type/attribute/${row.id}`)
+  router.push({
+    path: ProductTypeAttributeRoutePath,
+    query: { productTypeId: row.id.toString() },
+  })
 }
 
 function handleModalSubmit(success: boolean) {

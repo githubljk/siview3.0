@@ -125,7 +125,6 @@ async function handleLogin() {
 </script>
 <style scoped>
 .login-container {
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
   position: relative;
   min-height: 100vh;
 }
@@ -188,10 +187,6 @@ async function handleLogin() {
 </style>
 
 <style>
-:root.light .login-container {
-  background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
-}
-
 :root.light .login-card {
   background: rgba(255, 255, 255, 0.9);
   border: 1px solid rgba(14, 165, 233, 0.2);

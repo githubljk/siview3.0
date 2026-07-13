@@ -88,6 +88,7 @@ import {
   DEVICE_TYPE_LABEL,
   DEVICE_TYPE_TAG_TYPE,
 } from '@/enums'
+import { DeviceDetailRoutePath } from '@/router/constant'
 
 const router = useRouter()
 
@@ -293,7 +294,7 @@ function openEditModal(row: DeviceVO) {
 
 /** 跳转到设备详情页 */
 function openDetail(row: DeviceVO) {
-  router.push({ path: `/project-core/device-root/detail`, query: { deviceId: row.id } })
+  router.push({ path: DeviceDetailRoutePath, query: { deviceId: row.id } })
 }
 
 function handleModalSubmit(success: boolean) {

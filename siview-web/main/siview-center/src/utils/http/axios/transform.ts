@@ -125,20 +125,21 @@ const transform: AxiosTransform = {
    * @description: 响应错误处理
    */
   responseInterceptorsCatch: (error: any) => {
-    // console.error('ResponseInterceptorsCatch', error.response);
+    console.error('ResponseInterceptorsCatch', error.response);
     const res = error.response
     // 检查请求配置是否禁用了错误提示
     const requestOptions = res?.config?.requestOptions
+    handleHttpError(res)
     if (requestOptions?.showErrorMessage === false) return
 
-    handleHttpError(res)
+
   },
 
   /**
    * @description: 响应拦截器
    */
   responseInterceptors: (res: AxiosResponse, options: CreateAxiosOptions) => {
-    // console.log('ResponseInterceptors', res);
+    console.log('ResponseInterceptors', res);
     if (!options.requestOptions?.transformResponse) return res
     if (!res?.data) {
       return assign(res, {
@@ -241,8 +242,8 @@ function handleHttpError(res: AxiosResponse) {
     console.error('Forbidden Error - 无权限访问:', res.config?.url)
     // 403 错误不跳转页面，只显示错误消息，让用户继续使用页面
   } else if (HttpStatusEnum.NOT_FOUND === status) {
-    message = ErrorMessageEnum.NOT_FOUND
-    // 404 错误不跳转页面
+    message = ErrorMessageEnum.NOT_FOUND  // 404 错误不跳转页面
+    return
   } else if (HttpStatusEnum.SERVER_ERROR === status) {
     message = ErrorMessageEnum.SERVER_ERROR
   } else if (HttpStatusEnum.TIMEOUT === status) {

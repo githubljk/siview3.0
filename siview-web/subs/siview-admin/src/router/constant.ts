@@ -206,3 +206,8 @@ export const RootRoute: AppRouteRecordRaw = {
 
 // // 路由白名单
 export const whiteList: RouteRecordName[] = [LoginRoute.name]
+
+
+export const ProductTypeAttributeRoutePath = '/project-core/product-root/product-type/attribute'
+
+export const DeviceDetailRoutePath = '/project-core/device-root/detail'

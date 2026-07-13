@@ -21,6 +21,27 @@ export async function login(
 }
 
 /**
+ * @description: 分支登录 — 一次登录直接进入特定应用分支
+ * @param params 用户名密码
+ * @param pathParams appKey 和 branchKey
+ */
+export async function branchLogin(
+  params: OptionalPick<LoginParams, 'username' | 'password', 'code' | 'uuid'>,
+  pathParams: { appKey: string; branchKey: string },
+) {
+  return http.request<LoginResponse>(
+    {
+      url: `/login/${pathParams.appKey}/${pathParams.branchKey}`,
+      method: 'POST',
+      data: params,
+    },
+    {
+      withToken: false,
+    }
+  )
+}
+
+/**
  * @description: 用户登出
  */
 export function logout() {
