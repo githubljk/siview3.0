@@ -1,16 +1,16 @@
 <template>
-  <NButton
-    quaternary
-    circle
-    :tooltip-props="{ content: '系统管理', placement: 'bottom' }"
-    @click="handleClick"
-  >
-    <template #icon>
-      <NIcon size="20">
-        <SettingsOutline />
-      </NIcon>
+  <NTooltip placement="bottom">
+    <template #trigger>
+      <NButton quaternary circle @click="handleClick">
+        <template #icon>
+          <NIcon size="20">
+            <SettingsOutline />
+          </NIcon>
+        </template>
+      </NButton>
     </template>
-  </NButton>
+    设置
+  </NTooltip>
 </template>
 
 <script setup lang="ts">
@@ -25,7 +25,7 @@
  * @component SystemManageButton
  */
 
-import { NButton, NIcon } from 'naive-ui'
+import { NButton, NIcon, NTooltip } from 'naive-ui'
 import { SettingsOutline } from '@vicons/ionicons5'
 import { useRouter } from 'vue-router'
 import { SYSTEM_MANAGE_ENTRY_ROUTE } from '@/router/constant'

@@ -11,84 +11,176 @@
             返回
           </NButton>
           <NDivider vertical />
-          <NText strong style="font-size: 16px">
-            {{ roleInfo.roleName }} - API权限配置
-          </NText>
+          <NText strong style="font-size: 16px"> {{ roleInfo.roleName }} - API权限配置 </NText>
           <NTag v-if="roleInfo.roleKey" type="info" size="small">
             {{ roleInfo.roleKey }}
           </NTag>
         </NSpace>
         <NSpace :size="16">
-          <NButton type="primary" :loading="saveLoading" :disabled="!hasChanges" @click="handleSave">
+          <NButton
+            type="primary"
+            :loading="saveLoading"
+            :disabled="!hasChanges"
+            @click="handleSave"
+          >
             保存
           </NButton>
         </NSpace>
       </NSpace>
     </NCard>
 
-    <!-- 工具栏 -->
-    <NCard class="toolbar-card">
-      <NSpace align="center" justify="space-between">
-        <NSpace :size="16">
-          <NCheckbox
-            :checked="currentTabCheckAll"
-            :indeterminate="currentTabIndeterminate"
-            @update:checked="handleTabCheckAll"
-          >
-            全选当前服务权限
-          </NCheckbox>
-        </NSpace>
-        <NSpace>
-          <NText depth="3">
-            已选择 {{ boundPermissionIds.size }} 个API权限
-          </NText>
-        </NSpace>
-      </NSpace>
-    </NCard>
-
-    <!-- 服务编码 Tab + 权限列表 -->
+    <!-- 应用 Tab + 服务/API 左右分栏 -->
     <NCard class="content-card">
       <NSpin :show="loading">
         <div class="tab-content">
-          <NTabs
-            v-if="serviceGroups.length > 0"
-            v-model:value="activeServiceCode"
-            type="card"
-            @update:value="handleTabChange"
-          >
-            <NTabPane
-              v-for="group in serviceGroups"
-              :key="group.serviceCode"
-              :name="group.serviceCode"
-              :tab="renderServiceTab(group)"
-            >
-              <NSpin :show="tabLoading">
-                <div class="permission-list">
-                  <template v-if="group.permissions.length > 0">
-                    <div
-                      v-for="perm in group.permissions"
-                      :key="perm.id"
-                      class="permission-item"
-                      :class="{ 'permission-selected': boundPermissionIds.has(perm.id!) }"
-                    >
-                      <NCheckbox
-                        :checked="boundPermissionIds.has(perm.id!)"
-                        @update:checked="(checked: boolean) => handlePermissionCheck(perm.id!, checked)"
-                      />
-                      <NText strong class="perm-name">{{ perm.permName }}</NText>
-                      <NTag v-if="perm.method" size="small" type="info" class="perm-method">
-                        {{ perm.method }}
-                      </NTag>
-                      <NText depth="3" class="perm-url">{{ perm.url || perm.uriPattern }}</NText>
-                    </div>
-                  </template>
-                  <NEmpty v-else-if="group.loaded" description="该服务暂无API权限" />
-                </div>
-              </NSpin>
-            </NTabPane>
-          </NTabs>
+          <!-- 有应用时：Tabs + 末尾的➕新增应用按钮 -->
+          <div v-if="appTabs.length > 0" class="tabs-wrapper">
+            <!-- 应用标签 -->
+            <div class="app-tab-list">
+              <div
+                v-for="tab in appTabs"
+                :key="tab.appKey"
+                class="app-tab-item"
+                :class="{ active: tab.appKey === activeAppKey }"
+                @click="handleAppChange(tab.appKey)"
+              >
+                {{ tab.appName }}
+                <span class="app-tab-close" @click.stop="handleAppClose(tab.appKey)">×</span>
+              </div>
+            </div>
 
-          <NEmpty v-if="serviceGroups.length === 0 && !loading" description="暂无微服务数据" />
+            <!-- ➕新增应用按钮 -->
+            <AddButton
+              class="add-app-btn"
+              button-text="新增应用"
+              panel-title="选择要新增的应用"
+              empty-text="没有可新增的应用"
+              :items="unbindAppItems"
+              :loading="addAppLoading"
+              @add="handleAddApps"
+            />
+          </div>
+
+          <!-- 左右分栏：左服务列表 + 右API列表 -->
+          <div v-if="appTabs.length > 0" class="split-layout">
+            <!-- 左侧：服务列表 -->
+            <div class="service-panel">
+              <div class="panel-header">
+                <NText depth="2" class="panel-title">服务列表</NText>
+              </div>
+              <NScrollbar class="service-scroll">
+                <div v-if="currentAppServices.length > 0" class="service-list">
+                  <div
+                    v-for="svc in currentAppServices"
+                    :key="svc.serviceCode"
+                    class="service-item"
+                    :class="{ 'service-active': svc.serviceCode === activeServiceCode }"
+                    @click="handleServiceChange(svc.serviceCode)"
+                  >
+                    <NIcon size="14" class="svc-icon">
+                      <CloudServerOutlined />
+                    </NIcon>
+                    <NText class="svc-name">{{ svc.serviceName || svc.serviceCode }}</NText>
+                    <NButton
+                      quaternary
+                      circle
+                      size="tiny"
+                      class="svc-remove"
+                      @click.stop="handleRemoveService(svc.serviceCode)"
+                    >
+                      <template #icon>
+                        <NIcon><CloseOutlined /></NIcon>
+                      </template>
+                    </NButton>
+                  </div>
+                </div>
+                <NEmpty v-else description="该应用暂无服务" style="padding: 32px 0" />
+              </NScrollbar>
+              <!-- 新增服务按钮，放在服务列表下方 -->
+              <div class="service-add-wrapper">
+                <AddButton
+                  button-text="新增服务"
+                  panel-title="选择要新增的服务"
+                  empty-text="没有可新增的服务"
+                  :items="unbindServiceItems"
+                  :loading="addServiceLoading"
+                  @add="handleAddServices"
+                />
+              </div>
+            </div>
+
+            <!-- 右侧：API 列表（按 module 分组） -->
+            <div class="permission-panel">
+              <NSpin :show="permLoading">
+                <div v-if="activeServiceCode" class="permission-content">
+                  <div class="perm-header">
+                    <NText strong> {{ getServiceName(activeServiceCode) }} - API 权限 </NText>
+                    <NText depth="3">
+                      已选 {{ countCheckedInService }} / {{ currentServicePermissions.length }}
+                    </NText>
+                  </div>
+                  <NScrollbar class="perm-scroll">
+                    <div v-if="currentPermGroups.length > 0" class="perm-groups">
+                      <div
+                        v-for="group in currentPermGroups"
+                        :key="group.module"
+                        class="perm-group"
+                      >
+                        <div class="group-header">
+                          <NCheckbox
+                            :checked="isGroupAllChecked(group)"
+                            :indeterminate="isGroupIndeterminate(group)"
+                            @update:checked="(v: boolean) => handleGroupCheckAll(group, v)"
+                          >
+                            <NText strong>{{ group.module }}</NText>
+                          </NCheckbox>
+                          <NText depth="3" class="group-count">
+                            {{ countCheckedInGroup(group) }}/{{ group.permissions.length }}
+                          </NText>
+                        </div>
+                        <div class="group-perms">
+                          <div
+                            v-for="perm in group.permissions"
+                            :key="perm.id"
+                            class="permission-item"
+                            :class="{ 'permission-selected': boundPermissionIds.has(perm.id!) }"
+                          >
+                            <NCheckbox
+                              :checked="boundPermissionIds.has(perm.id!)"
+                              @update:checked="(v: boolean) => handlePermissionCheck(perm.id!, v)"
+                            />
+                            <NText class="perm-name">{{ perm.permName }}</NText>
+                            <NTag v-if="perm.method" size="small" type="info" class="perm-method">
+                              {{ perm.method }}
+                            </NTag>
+                            <NText depth="3" class="perm-url">{{
+                              perm.url || perm.uriPattern
+                            }}</NText>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <NEmpty v-else description="该服务暂无API权限" style="padding: 32px 0" />
+                  </NScrollbar>
+                </div>
+                <NEmpty v-else description="请从左侧选择一个服务" style="padding: 64px 0" />
+              </NSpin>
+            </div>
+          </div>
+
+          <!-- 空状态：引导新增应用 -->
+          <NEmpty v-else description="暂未绑定任何应用">
+            <template #extra>
+              <AddButton
+                button-text="新增应用"
+                panel-title="选择要新增的应用"
+                empty-text="没有可新增的应用"
+                :items="unbindAppItems"
+                :loading="addAppLoading"
+                @add="handleAddApps"
+              />
+            </template>
+          </NEmpty>
         </div>
       </NSpin>
     </NCard>
@@ -99,12 +191,13 @@
 /**
  * 角色API权限配置页面
  *
- * 功能：
- * 1. 加载全部微服务列表，以 serviceCode 为维度展示为 Tab
- * 2. 点击 Tab 懒加载该服务下的全部权限列表
- * 3. 加载角色已绑定的权限ID，自动勾选已绑定的权限
- * 4. 支持单个勾选/取消、当前 Tab 全选/取消、保存
+ * 三层关系：
+ * 1. Tab 级 = 角色绑定的应用（➕新增/×解绑）
+ * 2. Tab 内左侧 = 该应用的服务列表（➕新增/×移除）
+ * 3. Tab 内右侧 = 选中服务的 API 列表，按 module 分组，勾选状态实时同步
  */
+import { computed, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import {
   NCard,
   NButton,
@@ -116,256 +209,112 @@ import {
   NIcon,
   NEmpty,
   NSpin,
-  NTabs,
-  NTabPane,
+  NScrollbar,
 } from 'naive-ui'
-import { ArrowLeftOutlined, CloudServerOutlined } from '@vicons/antd'
-import { h } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
-import { getPermissionsByServiceCode } from '@/api/system/permission'
-import { getRolePermissionIds, assignRolePermissions } from '@/api/system/role-api'
-import { getServiceList } from '@/api/system/service'
-import { getRoleDetail } from '@/api/system/role'
-import { buildBaseAppPath } from '@/utils/router-helper'
-import type { Permission } from '/#/type/system/permission'
-import type { Service } from '/#/type/system/service'
-import type { Role } from '/#/type/system/role'
+import { ArrowLeftOutlined, CloudServerOutlined, CloseOutlined } from '@vicons/antd'
+import { useRoleApiPermission } from '@/hooks/role/useRoleApiPermission'
+import type { PermissionModuleGroup } from '@/hooks/role/useRoleApiPermission'
+import AddButton from './AddButton.vue'
+import type { AddButtonItem } from './AddButton.vue'
 
-/** 每个服务编码 Tab 的数据结构 */
-interface ServicePermGroup {
-  /** 服务编码，用作 Tab 的 name */
-  serviceCode: string
-  /** 服务名称，用于 Tab 显示 */
-  serviceName: string
-  /** 该服务下的权限列表（懒加载，初始为空） */
-  permissions: Permission[]
-  /** 是否已加载过权限数据 */
-  loaded: boolean
-}
-
-const router = useRouter()
 const route = useRoute()
 
 /** 从路由参数获取角色ID */
 const roleId = computed(() => Number(route.query.roleId))
 
-/** 角色基本信息 */
-const roleInfo = reactive<Partial<Role>>({
-  roleName: '',
-  roleKey: '',
-})
+const {
+  roleInfo,
+  appTabs,
+  activeAppKey,
+  activeServiceCode,
+  boundPermissionIds,
+  loading,
+  permLoading,
+  saveLoading,
+  addAppLoading,
+  addServiceLoading,
+  currentAppServices,
+  currentServicePermissions,
+  currentPermGroups,
+  hasChanges,
+  unbindApps,
+  unbindServicesForApp,
+  loadData,
+  handleAppChange,
+  handleServiceChange,
+  handlePermissionCheck,
+  handleGroupCheckAll,
+  handleSave,
+  handleAddApps,
+  handleRemoveApp,
+  handleAddServices,
+  handleRemoveService,
+  handleBack,
+} = useRoleApiPermission(roleId)
 
-// === 加载状态 ===
-const loading = ref(false)
-const tabLoading = ref(false)
-const saveLoading = ref(false)
+/** 未绑定应用列表转 AddButton items */
+const unbindAppItems = computed<AddButtonItem[]>(() =>
+  unbindApps.value.map(app => ({
+    key: app.appKey,
+    label: app.appName || app.appKey,
+    sublabel: app.appKey,
+  }))
+)
 
-// === Tab 数据 ===
-const serviceGroups = ref<ServicePermGroup[]>([])
-const activeServiceCode = ref('')
+/** 当前应用可新增服务转 AddButton items */
+const unbindServiceItems = computed<AddButtonItem[]>(() =>
+  unbindServicesForApp.value.map(svc => ({
+    key: svc.serviceCode,
+    label: svc.serviceName || svc.serviceCode,
+    sublabel: svc.serviceCode,
+  }))
+)
 
-// === 权限选中状态 ===
-/** 当前角色已绑定的权限ID集合（用户可修改） */
-const boundPermissionIds = ref<Set<number>>(new Set())
-/** 原始绑定的权限ID快照（用于检测变更） */
-const originalBoundIds = ref<Set<number>>(new Set())
+/** 获取服务名称 */
+function getServiceName(serviceCode: string): string {
+  const svc = currentAppServices.value.find(s => s.serviceCode === serviceCode)
+  return svc?.serviceName || serviceCode
+}
 
-// === 计算属性 ===
+/** 当前服务中已勾选的权限数 */
+const countCheckedInService = computed(
+  () =>
+    currentServicePermissions.value.filter(p => p.id != null && boundPermissionIds.value.has(p.id))
+      .length
+)
 
-/** 当前 Tab 的权限列表 */
-const currentTabPermissions = computed(() => {
-  const group = serviceGroups.value.find(g => g.serviceCode === activeServiceCode.value)
-  return group?.permissions || []
-})
+/** 某分组是否全选 */
+function isGroupAllChecked(group: PermissionModuleGroup): boolean {
+  return (
+    group.permissions.length > 0 &&
+    group.permissions.every(p => p.id != null && boundPermissionIds.value.has(p.id))
+  )
+}
 
-/** 当前 Tab 是否全选 */
-const currentTabCheckAll = computed(() => {
-  const perms = currentTabPermissions.value
-  return perms.length > 0 && perms.every(p => boundPermissionIds.value.has(p.id!))
-})
+/** 某分组是否半选 */
+function isGroupIndeterminate(group: PermissionModuleGroup): boolean {
+  const checked = group.permissions.filter(
+    p => p.id != null && boundPermissionIds.value.has(p.id)
+  ).length
+  return checked > 0 && checked < group.permissions.length
+}
 
-/** 当前 Tab 是否半选 */
-const currentTabIndeterminate = computed(() => {
-  const perms = currentTabPermissions.value
-  const checkedCount = perms.filter(p => boundPermissionIds.value.has(p.id!)).length
-  return checkedCount > 0 && checkedCount < perms.length
-})
-
-/** 是否有未保存的变更 */
-const hasChanges = computed(() => {
-  if (boundPermissionIds.value.size !== originalBoundIds.value.size) return true
-  for (const id of boundPermissionIds.value) {
-    if (!originalBoundIds.value.has(id)) return true
-  }
-  return false
-})
-
-/**
- * 渲染 Tab 标签（带图标和权限计数徽标）
- */
-function renderServiceTab(group: ServicePermGroup) {
-  const tabPermIds = group.permissions.map(p => p.id).filter((id): id is number => id !== undefined)
-  const checkedCount = tabPermIds.filter(id => boundPermissionIds.value.has(id)).length
-  const totalCount = group.permissions.length
-
-  return h('div', { class: 'service-tab-label' }, [
-    h(NIcon, { size: 16, style: { marginRight: '4px' } }, () => h(CloudServerOutlined)),
-    h('span', group.serviceName),
-    group.loaded
-      ? h(
-          NTag,
-          {
-            size: 'small',
-            type: checkedCount > 0 ? 'success' : 'default',
-            style: { marginLeft: '6px' },
-          },
-          { default: () => `${checkedCount}/${totalCount}` }
-        )
-      : null,
-  ])
+/** 某分组已勾选数 */
+function countCheckedInGroup(group: PermissionModuleGroup): number {
+  return group.permissions.filter(p => p.id != null && boundPermissionIds.value.has(p.id)).length
 }
 
 /**
- * 页面初始化加载
- * 并行请求：角色信息 + 全部微服务 + 角色已绑定权限ID
+ * Tab 关闭按钮 -> 弹确认对话框 -> 解绑应用
  */
-async function loadData() {
-  if (!roleId.value) {
-    window.$message?.warning('缺少角色ID参数')
-    handleBack()
-    return
-  }
-
-  loading.value = true
-  try {
-    // 并行请求三个接口
-    const [roleRes, servicesRes, permIdsRes] = await Promise.all([
-      getRoleDetail(roleId.value),
-      getServiceList(),
-      getRolePermissionIds(roleId.value),
-    ])
-
-    // 填充角色信息
-    if (roleRes.data) {
-      roleInfo.roleName = roleRes.data.roleName
-      roleInfo.roleKey = roleRes.data.roleKey
-    }
-
-    // 存储已绑定的权限ID
-    const assignedIds = permIdsRes.data || []
-    boundPermissionIds.value = new Set(assignedIds)
-    originalBoundIds.value = new Set(assignedIds)
-
-    // 构建 Tab 列表（按服务名称排序）
-    const services: Service[] = (servicesRes.data || []).sort((a, b) =>
-      (a.serviceName || '').localeCompare(b.serviceName || '')
-    )
-
-    serviceGroups.value = services.map(s => ({
-      serviceCode: s.serviceCode,
-      serviceName: s.serviceName || s.serviceCode,
-      permissions: [],
-      loaded: false,
-    }))
-
-    // 默认加载第一个 Tab 的权限
-    if (serviceGroups.value.length > 0) {
-      activeServiceCode.value = serviceGroups.value[0].serviceCode
-      await loadTabPermissions(serviceGroups.value[0].serviceCode)
-    }
-  } catch (error) {
-    console.error('加载数据失败:', error)
-    window.$message?.error('加载数据失败')
-  } finally {
-    loading.value = false
-  }
-}
-
-/**
- * 懒加载指定 Tab 的权限列表
- * 已加载过的直接使用缓存
- */
-async function loadTabPermissions(serviceCode: string) {
-  const group = serviceGroups.value.find(g => g.serviceCode === serviceCode)
-  if (!group || group.loaded) return
-
-  tabLoading.value = true
-  try {
-    const { data } = await getPermissionsByServiceCode(serviceCode)
-    group.permissions = (data || []).sort((a, b) => (a.sort || 0) - (b.sort || 0))
-    group.loaded = true
-  } catch (error) {
-    console.error(`获取服务 ${serviceCode} 的权限列表失败:`, error)
-    window.$message?.error('获取权限列表失败')
-  } finally {
-    tabLoading.value = false
-  }
-}
-
-/**
- * Tab 切换处理
- * 懒加载目标 Tab 的权限数据
- */
-async function handleTabChange(serviceCode: string) {
-  activeServiceCode.value = serviceCode
-  await loadTabPermissions(serviceCode)
-}
-
-/**
- * 单个权限勾选/取消
- */
-function handlePermissionCheck(permId: number, checked: boolean) {
-  if (checked) {
-    boundPermissionIds.value.add(permId)
-  } else {
-    boundPermissionIds.value.delete(permId)
-  }
-  // 触发响应式更新（Set 内部变更需要重新赋值）
-  boundPermissionIds.value = new Set(boundPermissionIds.value)
-}
-
-/**
- * 当前 Tab 全选/取消全选
- */
-function handleTabCheckAll(checked: boolean) {
-  const tabPermIds = currentTabPermissions.value.map(p => p.id).filter(Boolean) as number[]
-  if (checked) {
-    tabPermIds.forEach(id => boundPermissionIds.value.add(id))
-  } else {
-    tabPermIds.forEach(id => boundPermissionIds.value.delete(id))
-  }
-  boundPermissionIds.value = new Set(boundPermissionIds.value)
-}
-
-/**
- * 保存角色权限分配
- */
-async function handleSave() {
-  if (!roleId.value) {
-    window.$message?.warning('缺少角色ID参数')
-    return
-  }
-
-  saveLoading.value = true
-  try {
-    await assignRolePermissions({
-      roleId: roleId.value,
-      permissionIds: [...boundPermissionIds.value],
-    })
-    // 同步原始快照
-    originalBoundIds.value = new Set(boundPermissionIds.value)
-    window.$message?.success('API权限分配成功')
-    handleBack()
-  } catch (error) {
-    console.error('保存失败:', error)
-    window.$message?.error('保存失败')
-  } finally {
-    saveLoading.value = false
-  }
-}
-
-function handleBack() {
-  router.push(buildBaseAppPath('/system/role'))
+function handleAppClose(appKey: string) {
+  window.$dialog?.warning({
+    title: '解绑应用',
+    content: '解绑该应用将同时移除其下所有服务的API权限，确定继续吗？',
+    positiveText: '确定解绑',
+    negativeText: '取消',
+    onPositiveClick: () => handleRemoveApp(appKey),
+  })
 }
 
 onMounted(() => {
@@ -375,13 +324,13 @@ onMounted(() => {
 
 <style scoped>
 .role-api-container {
+  --primary-color-rgb: 14, 165, 233;
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
 .header-card,
-.toolbar-card,
 .content-card {
   background: var(--sv-card-bg);
   border: 1px solid var(--sv-card-border);
@@ -389,46 +338,256 @@ onMounted(() => {
 
 .tab-content {
   padding: 16px;
-  max-height: calc(100vh - 280px);
-  overflow: auto;
 }
 
-/* Tab 标签样式 */
-.service-tab-label {
+/* === 应用 Tab 容器 === */
+.tabs-wrapper {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
   padding: 4px 0;
 }
 
-/* 权限列表 */
-.permission-list {
+/* 用自定义标签替代 NTabs 原生导航 */
+.app-tab-list {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 8px;
-  padding: 12px 0;
-  min-height: 200px;
 }
 
-/* 单个权限项 */
+.app-tab-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border: 1px solid var(--sv-card-border);
+  border-radius: 4px;
+  background: var(--sv-card-bg);
+  color: var(--sv-text-secondary);
+  font-size: 13px;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.app-tab-item:hover {
+  border-color: rgba(var(--primary-color-rgb), 0.35);
+  color: var(--primary-color);
+  background: rgba(var(--primary-color-rgb), 0.05);
+}
+
+.app-tab-item.active {
+  border-color: var(--primary-color);
+  background: var(--primary-color);
+  color: #fff;
+  font-weight: 500;
+}
+
+.app-tab-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  margin-left: 2px;
+  font-size: 20px;
+  opacity: 0.5;
+  transition:
+    opacity 0.2s,
+    background 0.2s;
+}
+
+.app-tab-item:hover .app-tab-close {
+  opacity: 0.8;
+}
+
+.app-tab-close:hover {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.add-app-btn {
+  flex-shrink: 0;
+}
+
+/* === 左右分栏 === */
+.split-layout {
+  display: flex;
+  gap: 16px;
+  min-height: 400px;
+  margin-top: 16px;
+}
+
+/* === 左侧：服务面板 === */
+.service-panel {
+  width: 280px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--sv-card-border);
+  border-radius: 8px;
+  background: var(--sv-card-bg);
+  overflow: hidden;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: rgba(var(--primary-color-rgb), 0.05);
+  border-bottom: 1px solid var(--sv-card-border);
+}
+
+.panel-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.service-scroll {
+  flex: 1;
+  max-height: calc(100vh - 420px);
+  min-height: 280px;
+}
+
+.service-add-wrapper {
+  padding: 8px 12px;
+  border-top: 1px solid var(--sv-card-border);
+}
+
+.service-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px;
+}
+
+.service-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+  border: 1px solid transparent;
+}
+
+.service-item:hover {
+  background: rgba(var(--primary-color-rgb), 0.06);
+}
+
+.service-active {
+  background: rgba(var(--primary-color-rgb), 0.1);
+  border-color: rgba(var(--primary-color-rgb), 0.25);
+}
+
+.svc-icon {
+  flex-shrink: 0;
+  opacity: 0.6;
+}
+
+.svc-name {
+  flex: 1;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.svc-remove {
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.service-item:hover .svc-remove {
+  opacity: 0.6;
+}
+
+/* === 右侧：API 权限面板 === */
+.permission-panel {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--sv-card-border);
+  border-radius: 8px;
+  background: var(--sv-card-bg);
+  overflow: hidden;
+}
+
+.permission-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.perm-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: rgba(var(--primary-color-rgb), 0.05);
+  border-bottom: 1px solid var(--sv-card-border);
+}
+
+.perm-scroll {
+  max-height: calc(100vh - 420px);
+  min-height: 280px;
+}
+
+.perm-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+}
+
+/* 分组：仅头部背景，无外边框 */
+.perm-group {
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: rgba(var(--primary-color-rgb), 0.06);
+  border-radius: 6px;
+}
+
+.group-count {
+  font-size: 12px;
+}
+
+.group-perms {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 4px 2px;
+}
+
+/* 权限项：无边框，hover 高亮 */
 .permission-item {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  border-radius: 4px;
-  transition: all 0.2s;
-  background: var(--sv-card-bg);
-  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  transition: background 0.2s;
 }
 
 .permission-item:hover {
-  background: rgba(var(--primary-color-rgb), 0.08);
-  border-color: rgba(var(--primary-color-rgb), 0.3);
+  background: rgba(var(--primary-color-rgb), 0.06);
 }
 
 .permission-selected {
-  background: rgba(var(--primary-color-rgb), 0.12);
-  border-color: var(--primary-color);
+  background: rgba(var(--primary-color-rgb), 0.1);
 }
 
 .perm-name {

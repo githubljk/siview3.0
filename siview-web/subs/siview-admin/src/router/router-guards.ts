@@ -137,6 +137,19 @@ export function createRouterGuards(router: Router) {
       return true
     }
 
+    // 基座应用路由（如 /siview-base/app-card）不应由子应用处理。
+    // 避免子应用将其当作未匹配路由重定向回 '/'，导致浏览器 URL 被改回子应用路径，
+    // 与基座路由形成循环。qiankun 下 to.path 可能是完整路径。
+    const subAppInfoStore = useSubAppInfoStoreWithOut()
+    const pathPrefix = subAppInfoStore.getPathPrefix
+    if (
+      pathPrefix &&
+      to.path.startsWith(`/${AppKeyEnum.SIVIEW_BASE}/`) &&
+      !to.path.startsWith(pathPrefix)
+    ) {
+      return true
+    }
+
     console.log('[子应用路由守卫]', from.path, '->', to.path)
 
     window.$loadingBar?.start()

@@ -389,6 +389,34 @@ function removeBodyContainers(cardKey: string): void {
     .forEach(node => node.parentNode?.removeChild(node))
 }
 
+/**
+ * 同步隐藏所有子应用 body 容器
+ * 离开子应用路径时立即调用,避免异步 unmount 期间 fixed 覆盖层残留在画面上
+ * 同时恢复 <html> 主题类（子应用可能通过 onThemeChange 修改过），
+ * 并清理子应用可能残留在 <body> 上的内联样式
+ */
+export function hideAllBodyContainers(): void {
+  document
+    .querySelectorAll<HTMLElement>(`[data-micro-app-card]`)
+    .forEach(node => {
+      node.style.display = 'none'
+    })
+
+  // 恢复 <html> 主题类：子应用 onThemeChange 只改 DOM 不改 store，
+  // 需在此同步校正，确保 CSS 变量与 localStorage 一致
+  const savedTheme = localStorage.getItem('theme')
+  const html = document.documentElement
+  if (savedTheme === 'dark') {
+    html.classList.remove('light')
+  } else {
+    html.classList.add('light')
+  }
+
+  // 清理子应用可能残留在 <body> 上的内联背景样式
+  document.body.style.background = ''
+  document.body.style.backgroundColor = ''
+}
+
 function clearBodyContainer(cardKey: string): void {
   const el = document.getElementById(getContainerId(cardKey))
   if (el) el.replaceChildren()

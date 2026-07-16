@@ -11,6 +11,7 @@ import {
   bootstrapFromUrl,
   handleLoadError,
   unmountIfActive,
+  hideAllBodyContainers,
 } from '@/plugins/micro-frontend/microAppService'
 import { extractChildAppKey } from '@/utils/router-helper'
 
@@ -50,6 +51,8 @@ export function createMicroAppGuard(router: Router): void {
       prevAppKey !== AppKeyEnum.SIVIEW_BASE &&
       prevAppKey !== potentialAppKey
     ) {
+      // 同步隐藏所有子应用 body 容器,避免异步 unmount 期间 fixed 覆盖层残留
+      hideAllBodyContainers()
       unmountIfActive(prevAppKey).catch(err => {
         console.error('[microAppGuard] unmountIfActive error:', err)
       })

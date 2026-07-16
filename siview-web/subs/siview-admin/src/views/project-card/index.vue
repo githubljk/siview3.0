@@ -41,33 +41,43 @@
           项目管理
         </NButton>
         <!-- 跳转到基座主页（仅在 qiankun 环境且基座下发了钩子时显示） -->
-        <NButton
-          v-if="subAppInfoStore.hasGoToHomePage"
-          quaternary
-          circle
-          @click="handleGoToHomePage"
-        >
-          <template #icon>
-            <svg viewBox="0 0 24 24" fill="currentColor" class="icon-svg">
-              <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
-            </svg>
+        <NTooltip>
+          <template #trigger>
+            <NButton
+              v-if="subAppInfoStore.hasGoToHomePage"
+              quaternary
+              circle
+              @click="handleGoToHomePage"
+            >
+              <template #icon>
+                <svg viewBox="0 0 24 24" fill="currentColor" class="icon-svg">
+                  <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+                </svg>
+              </template>
+            </NButton>
           </template>
-        </NButton>
+          基座主页
+        </NTooltip>
         <!-- 主题切换 -->
-        <NButton quaternary circle @click="toggleTheme">
-          <template #icon>
-            <svg v-if="isDark" viewBox="0 0 24 24" fill="currentColor" class="icon-svg">
-              <path
-                d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1z"
-              />
-            </svg>
-            <svg v-else viewBox="0 0 24 24" fill="currentColor" class="icon-svg">
-              <path
-                d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-3.03 0-5.5-2.47-5.5-5.5 0-1.82.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"
-              />
-            </svg>
+        <NTooltip v-if="false">
+          <template #trigger>
+            <NButton quaternary circle @click="toggleTheme">
+              <template #icon>
+                <svg v-if="isDark" viewBox="0 0 24 24" fill="currentColor" class="icon-svg">
+                  <path
+                    d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1z"
+                  />
+                </svg>
+                <svg v-else viewBox="0 0 24 24" fill="currentColor" class="icon-svg">
+                  <path
+                    d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-3.03 0-5.5-2.47-5.5-5.5 0-1.82.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"
+                  />
+                </svg>
+              </template>
+            </NButton>
           </template>
-        </NButton>
+          {{ isDark ? '切换浅色模式' : '切换深色模式' }}
+        </NTooltip>
         <!-- 个人头像 -->
         <UserDropdown />
       </div>
@@ -103,7 +113,7 @@
 </template>
 
 <script setup lang="ts">
-import { NButton, NSpin } from 'naive-ui'
+import { NButton, NSpin, NTooltip } from 'naive-ui'
 import { useRouter } from 'vue-router'
 import ProjectCardItem from './components/ProjectCardItem.vue'
 import { UserDropdown } from '@/layout/components/UserDropdown'

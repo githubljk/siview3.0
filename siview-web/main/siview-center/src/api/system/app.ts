@@ -40,7 +40,7 @@ export function deleteApp(appKey: string) {
  */
 export function getAppDetail(appKey: string) {
   return http.request<AppVO>({
-    url: `${PREFIX}/${appKey}`,
+    url: `${PREFIX}/detail/${appKey}`,
     method: 'GET',
   })
 }

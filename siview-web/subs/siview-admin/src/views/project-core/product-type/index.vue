@@ -54,7 +54,7 @@ import { listProductType, deleteProductType } from '@/api/project-core/product-t
 import type { ProductTypeVO } from '/#/type/project'
 import type { DataTableColumns } from 'naive-ui'
 import { STATUS_LABEL, STATUS_TAG_TYPE, StatusEnum } from '@/enums'
-import { ProductTypeAttributeRoutePath, DeviceDetailRoutePath } from '@/router/constant'
+import { ProductTypeAttributeRoutePath } from '@/router/constant'
 
 const router = useRouter()
 

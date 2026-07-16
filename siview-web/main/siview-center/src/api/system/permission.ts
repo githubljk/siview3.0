@@ -78,6 +78,12 @@ export function updatePermissionStatus(id: number, status: number) {
   })
 }
 
+/**
+ * @deprecated 此函数与 role-api.ts 中的 getRolePermissionIds 重复，
+ * URL 不同（/permission/roleIds vs /role/permissionIds/{roleId}）。
+ * 新代码请使用 `@/api/system/role-api` 中的 getRolePermissionIds。
+ * 保留此函数仅为兼容现有引用，后续应迁移统一。
+ */
 export function getRolePermissionIds(roleId: number) {
   return http.request<number[]>({
     url: `${PREFIX}/roleIds`,

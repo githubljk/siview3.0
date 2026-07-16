@@ -78,7 +78,8 @@ const avatarUrl = computed(() => {
 }
 
 .user-dropdown:hover {
-  background: rgba(255, 255, 255, 0.05);
+  /* 与顶部栏图标按钮(NButton quaternary)的悬浮底色保持一致 */
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .user-avatar {

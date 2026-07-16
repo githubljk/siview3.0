@@ -34,6 +34,7 @@ import {
   zhCN,
   dateZhCN,
 } from 'naive-ui'
+import { onMounted, watch } from 'vue'
 import { useThemeStore } from '@/store/modules/theme'
 import { MessageContent } from '@/components/MessageContent'
 import { DialogContent } from '@/components/DialogContent'
@@ -46,6 +47,22 @@ const themeStore = useThemeStore()
 
 const currentTheme = computed(() => (themeStore.isDark ? darkTheme : lightTheme))
 const themeOverrides = computed(() => (themeStore.isDark ? darkThemeOverrides : lightThemeOverrides))
+
+/**
+ * 同步 <html> 上的 light 类，确保 CSS 变量与主题一致。
+ * 集中在 App.vue 管理（根组件始终挂载），避免布局切换期间出现空窗。
+ */
+function updateThemeClass() {
+  const html = document.documentElement
+  if (themeStore.isDark) {
+    html.classList.remove('light')
+  } else {
+    html.classList.add('light')
+  }
+}
+
+onMounted(updateThemeClass)
+watch(() => themeStore.isDark, updateThemeClass)
 </script>
 
 <style>

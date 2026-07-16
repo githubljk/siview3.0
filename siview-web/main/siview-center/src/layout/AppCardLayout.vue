@@ -1,5 +1,5 @@
 <template>
-  <div class="sv-app-card-layout mosaic-bg">
+  <div class="sv-app-card-layout">
     <!-- 精简顶部栏 -->
     <header class="sv-app-card-header">
       <!-- Logo 区域 -->
@@ -20,13 +20,13 @@
       <!-- 系统管理入口 -->
       <div class="sv-app-card-header-right">
         <BranchSwitchButton />
-        <UserDropdown />
         <SystemManageButton v-if="asyncRouteStore.hasRawMenus" />
+        <UserDropdown />
       </div>
     </header>
 
-    <!-- 内容区域 - 全屏展示，马赛克背景 -->
-    <main class="sv-app-card-content mosaic-bg">
+    <!-- 内容区域 - 全屏展示，点阵网格背景 -->
+    <main class="sv-app-card-content">
       <!-- 基座应用内容 -->
       <router-view v-slot="{ Component }">
         <transition name="fade" mode="out-in">
@@ -50,8 +50,6 @@
  * @component AppCardLayout
  */
 
-import { onMounted, watch } from 'vue'
-import { useThemeStore } from '@/store/modules/theme'
 import { useAsyncRouteStoreWithOut } from '@/store/modules/asyncRoute'
 import BranchSwitchButton from './components/BranchSwitchButton/index.vue'
 import SystemManageButton from './components/SystemManageButton/index.vue'
@@ -61,35 +59,7 @@ import UserDropdown from './components/UserDropdown/index.vue'
 // Store 和 Hook 实例
 // ============================================
 
-const themeStore = useThemeStore()
 const asyncRouteStore = useAsyncRouteStoreWithOut()
-
-// ============================================
-// 生命周期
-// ============================================
-
-onMounted(() => {
-  updateThemeClass()
-})
-
-watch(() => themeStore.isDark, updateThemeClass)
-
-// ============================================
-// 辅助方法
-// ============================================
-
-/**
- * 更新主题样式类
- * 根据 isDark 状态切换 CSS 变量
- */
-function updateThemeClass() {
-  const html = document.documentElement
-  if (themeStore.isDark) {
-    html.classList.remove('light')
-  } else {
-    html.classList.add('light')
-  }
-}
 </script>
 
 <style scoped>
@@ -98,6 +68,34 @@ function updateThemeClass() {
   width: 100vw;
   display: flex;
   flex-direction: column;
+  background-color: var(--sv-content-bg, #0f172a);
+  position: relative;
+}
+
+/**
+ * 极简点阵网格背景（Dot Grid）
+ * 轻拟物化：浅色模式柔和深灰圆点；深色模式微亮圆点
+ */
+.sv-app-card-layout::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: radial-gradient(
+    circle,
+    var(--sv-dot-color, rgba(100, 116, 139, 0.3)) 1px,
+    transparent 1px
+  );
+  background-size: 24px 24px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 深色模式点阵：略亮的圆点 */
+:root:not(.light) .sv-app-card-layout::before {
+  background-image: radial-gradient(circle, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
 }
 
 /**
@@ -109,9 +107,10 @@ function updateThemeClass() {
   justify-content: space-between;
   height: 40px;
   padding: 0 16px;
-  background: var(--sv-header-bg);
-  border-bottom: 1px solid var(--sv-sider-border);
+  background: rgba(255, 255, 255, 0.1);
   flex-shrink: 0;
+  position: relative;
+  z-index: 1;
 }
 
 .sv-app-card-header-left {
@@ -147,11 +146,12 @@ function updateThemeClass() {
 
 /**
  * 内容区域样式 - 占满剩余高度
- * 背景由 mosaic-bg 类处理
  */
 .sv-app-card-content {
   flex: 1;
   overflow: auto;
+  position: relative;
+  z-index: 1;
 }
 
 /**
@@ -165,39 +165,5 @@ function updateThemeClass() {
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
-}
-</style>
-
-<style>
-/**
- * 全局 CSS 变量定义
- * 使用 --sv- 前缀避免与子应用样式冲突
- */
-:root {
-  --sv-sider-bg: #0f172a;
-  --sv-sider-border: rgba(56, 189, 248, 0.1);
-  --sv-header-bg: #1e293b;
-  --sv-content-bg: #0f172a;
-  --sv-text-color: #e2e8f0;
-  --sv-logo-text: #f1f5f9;
-  --sv-menu-item-color: #e2e8f0;
-  --sv-card-bg: #1e293b;
-  --sv-card-border: rgba(56, 189, 248, 0.1);
-  --sv-text-secondary: #94a3b8;
-  --sv-text-tertiary: #9ca3af;
-}
-
-:root.light {
-  --sv-sider-bg: #ffffff;
-  --sv-sider-border: #e2e8f0;
-  --sv-header-bg: #ffffff;
-  --sv-content-bg: #f8fafc;
-  --sv-text-color: #1e293b;
-  --sv-logo-text: #1e293b;
-  --sv-menu-item-color: #475569;
-  --sv-card-bg: #ffffff;
-  --sv-card-border: #e2e8f0;
-  --sv-text-secondary: #64748b;
-  --sv-text-tertiary: #94a3b8;
 }
 </style>

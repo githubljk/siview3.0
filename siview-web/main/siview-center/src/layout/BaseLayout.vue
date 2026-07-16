@@ -56,34 +56,49 @@
         </div>
 
         <div class="sv-base-header-right">
-          <NButton quaternary circle @click="router.push(DEAFAULT_ROUTE_PATH_AFTER_LOGIN)">
-            <template #icon>
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
-              </svg>
+          <NTooltip>
+            <template #trigger>
+              <NButton quaternary circle @click="router.push(DEAFAULT_ROUTE_PATH_AFTER_LOGIN)">
+                <template #icon>
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+                  </svg>
+                </template>
+              </NButton>
             </template>
-          </NButton>
+            首页
+          </NTooltip>
 
-          <NButton quaternary circle @click="themeStore.toggleTheme">
-            <template #icon>
-              <svg v-if="themeStore.isDark" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                <path
-                  d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.29 1.29c.39.39 1.02.39 1.41 0 .39-.39.39-1.02 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.29 1.29c.39.39 1.02.39 1.41 0 .39-.39.39-1.02 0-1.41l-1.29-1.29zm1.29-10.96a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.29 1.29c-.39.39-.39 1.02 0 1.41.39.39 1.02.39 1.41 0l1.29-1.29zM7.28 17.71c-.39-.39-1.02-.39-1.41 0-.39.39-.39 1.02 0 1.41l1.29 1.29c.39.39 1.02.39 1.41 0 .39-.39.39-1.02 0-1.41L7.28 17.71z"
-                />
-              </svg>
-              <svg v-else class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                <path
-                  d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-3.03 0-5.5-2.47-5.5-5.5 0-1.82.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"
-                />
-              </svg>
+          <NTooltip v-if="false">
+            <template #trigger>
+              <NButton quaternary circle @click="themeStore.toggleTheme">
+                <template #icon>
+                  <svg
+                    v-if="themeStore.isDark"
+                    class="w-5 h-5"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                  >
+                    <path
+                      d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.29 1.29c.39.39 1.02.39 1.41 0 .39-.39.39-1.02 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 00-1.41 0 .996.996 0 000 1.41l1.29 1.29c.39.39 1.02.39 1.41 0 .39-.39.39-1.02 0-1.41l-1.29-1.29zm1.29-10.96a.996.996 0 000-1.41.996.996 0 00-1.41 0l-1.29 1.29c-.39.39-.39 1.02 0 1.41.39.39 1.02.39 1.41 0l1.29-1.29zM7.28 17.71c-.39-.39-1.02-.39-1.41 0-.39.39-.39 1.02 0 1.41l1.29 1.29c.39.39 1.02.39 1.41 0 .39-.39.39-1.02 0-1.41L7.28 17.71z"
+                    />
+                  </svg>
+                  <svg v-else class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                      d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-3.03 0-5.5-2.47-5.5-5.5 0-1.82.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"
+                    />
+                  </svg>
+                </template>
+              </NButton>
             </template>
-          </NButton>
+            {{ themeStore.isDark ? '切换浅色模式' : '切换深色模式' }}
+          </NTooltip>
 
           <UserDropdown />
         </div>
       </NLayoutHeader>
 
-      <NLayoutContent class="sv-base-content mosaic-bg">
+      <NLayoutContent class="sv-base-content">
         <router-view v-slot="{ Component }">
           <transition name="fade" mode="out-in">
             <component :is="Component" />
@@ -95,7 +110,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import {
   NLayout,
@@ -106,6 +121,7 @@ import {
   NBreadcrumb,
   NBreadcrumbItem,
   NButton,
+  NTooltip,
   NSpin,
 } from 'naive-ui'
 import { useThemeStore } from '@/store/modules/theme'
@@ -243,21 +259,6 @@ function findParentMenus(path: string, menus: any[], parents: any[] = []): any[]
   }
   return []
 }
-
-onMounted(() => {
-  updateThemeClass()
-})
-
-watch(() => themeStore.isDark, updateThemeClass)
-
-function updateThemeClass() {
-  const html = document.documentElement
-  if (themeStore.isDark) {
-    html.classList.remove('light')
-  } else {
-    html.classList.add('light')
-  }
-}
 </script>
 
 <style scoped>
@@ -363,41 +364,5 @@ function updateThemeClass() {
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
-}
-</style>
-
-<style>
-:root {
-  --sv-sider-bg: #0f172a;
-  --sv-sider-border: rgba(56, 189, 248, 0.1);
-  --sv-header-bg: #1e293b;
-  --sv-content-bg: #0f172a;
-  --sv-text-color: #e2e8f0;
-  --sv-logo-text: #f1f5f9;
-  --sv-menu-item-color: #e2e8f0;
-  --sv-card-bg: #1e293b;
-  --sv-card-border: rgba(56, 189, 248, 0.1);
-  --sv-text-secondary: #94a3b8;
-  --sv-text-tertiary: #9ca3af;
-  --sv-axis-color: #374151;
-  --sv-grid-line-color: #1f2937;
-  --sv-pie-border-color: #0f172a;
-}
-
-:root.light {
-  --sv-sider-bg: #ffffff;
-  --sv-sider-border: #e2e8f0;
-  --sv-header-bg: #ffffff;
-  --sv-content-bg: #f8fafc;
-  --sv-text-color: #1e293b;
-  --sv-logo-text: #1e293b;
-  --sv-menu-item-color: #475569;
-  --sv-card-bg: #ffffff;
-  --sv-card-border: #e2e8f0;
-  --sv-text-secondary: #64748b;
-  --sv-text-tertiary: #94a3b8;
-  --sv-axis-color: #cbd5e1;
-  --sv-grid-line-color: #e2e8f0;
-  --sv-pie-border-color: #ffffff;
 }
 </style>

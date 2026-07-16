@@ -159,14 +159,10 @@ const TILT_MAX = 15 // 最大倾斜角度
 const cardList = computed<CardItem[]>(() => {
   const apps = userStore.getUserApps || []
   // 主分支模式过滤 isMain===1,普通分支模式过滤 isMain===0;基座应用也参与过滤展示
-  const targetIsMain = appCardStore.isMainMode
-    ? AppBranchTypeEnum.MAIN
-    : AppBranchTypeEnum.NORMAL
+  const targetIsMain = appCardStore.isMainMode ? AppBranchTypeEnum.MAIN : AppBranchTypeEnum.NORMAL
   const list: CardItem[] = []
   for (const app of apps) {
-    const branches = (app.branches || []).filter(
-      b => b.url && (b.isMain ?? 0) === targetIsMain
-    )
+    const branches = (app.branches || []).filter(b => b.url && (b.isMain ?? 0) === targetIsMain)
     for (const branch of branches) {
       list.push({
         appKey: app.appKey,

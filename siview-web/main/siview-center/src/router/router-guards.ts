@@ -118,7 +118,8 @@ export function createRouterGuards(router: Router) {
         }
 
         if (to.name === MICRO_APP_CATCHALL_NAME || to.matched.length === 0) {
-          return { path: to.fullPath, replace: true };
+          // 分离 path 和 query，避免 fullPath 中的 query 被当作 path 的一部分导致路由匹配失败
+          return { path: to.path, query: to.query, hash: to.hash, replace: true };
         }
 
         return true;

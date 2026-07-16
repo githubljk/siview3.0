@@ -424,12 +424,10 @@ async function handleDelete(id?: number) {
       window.$message?.warning('请先删除子菜单')
       return
     }
-    const { success, message } = await deleteMenu(id)
+    const { success } = await deleteMenu(id)
     if (success) {
       window.$message?.success('删除成功')
       loadData()
-    } else {
-      window.$message?.error(message || '删除失败')
     }
   } catch (error) {
     console.error('删除失败:', error)

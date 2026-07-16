@@ -124,9 +124,13 @@
 
         <NGridItem>
           <NFormItem label="图标">
-            <NInput
+            <NSelect
               v-model:value="formValue.icon"
-              placeholder="请输入图标"
+              :options="antdIconOptions"
+              :render-label="renderIconLabel"
+              filterable
+              clearable
+              placeholder="选择图标"
             />
           </NFormItem>
         </NGridItem>
@@ -157,12 +161,13 @@
 </template>
 
 <script setup lang="ts">
-import { NForm, NFormItem, NInput, NSelect, NInputNumber, NGrid, NGridItem, NRadioGroup, NRadio } from 'naive-ui'
+import { NForm, NFormItem, NInput, NSelect, NInputNumber, NGrid, NGridItem, NRadioGroup, NRadio, NIcon } from 'naive-ui'
 import { CommonModal } from '@/components/common'
 import { getMenuDetail, createMenu, updateMenu, getMenusByAppKey } from '@/api/system/menu'
 import type { Menu } from '/#/type/system/menu'
 import type { FormInst, FormRules } from 'naive-ui'
 import { AppKeyEnum } from '@/enums'
+import { antdIconOptions, antdIconLoaders } from './icons'
 
 interface Props {
   visible: boolean
@@ -174,6 +179,37 @@ interface Props {
 interface Emits {
   (e: 'update:visible', value: boolean): void
   (e: 'submit', success: boolean): void
+}
+
+// ============================================
+// 图标选择器:按需懒加载图标组件用于选项预览
+// ============================================
+
+/**
+ * NSelect 选项渲染:图标预览 + 名称
+ * antdIconLoaders[name] 是 Vite import.meta.glob 生成的懒加载函数,
+ * 每个图标为独立 chunk,按需加载,不打包整个 @vicons/antd 包
+ */
+function renderIconLabel(option: { label?: string | number; value?: string | number }) {
+  const name = option.value as string
+  const loader = antdIconLoaders[name]
+  if (!loader) return option.label as string
+  return [
+    h(
+      NIcon,
+      { size: 16, style: 'vertical-align: middle; margin-right: 6px;' },
+      {
+        default: () =>
+          h(
+            defineAsyncComponent({
+              loader,
+              delay: 0,
+            })
+          ),
+      }
+    ),
+    option.label as string,
+  ]
 }
 
 const props = defineProps<Props>()

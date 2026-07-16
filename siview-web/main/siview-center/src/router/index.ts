@@ -42,20 +42,19 @@ const routes: RouteRecordRaw[] = [
   },
   // 分支登录路由 - /login/:appKey/:branchKey
   BranchLoginRoute as RouteRecordRaw,
-  // 独立路由 - 应用卡片页面
+  // 独立路由 - 应用卡片页面（使用唯一 path，避免与 BASE_ROOT_NAME 的根 path 冲突）
   {
-    path: BASE_APP_ROUTE_PREFIX,
+    path: BASE_APP_ROUTE_PREFIX + '/app-card',
     name: "appCardRoot",
     component: () => import("@/layout/AppCardLayout.vue"),
-    redirect: BASE_APP_ROUTE_PREFIX + '/app-card',
     meta: {
       title: "我的应用",
       appKey: AppKeyEnum.SIVIEW_BASE,
     },
     children: [
-      // 应用卡片页面
+      // 应用卡片页面 - index 路由（path 为空匹配父路径 /siview-base/app-card）
       {
-        path: "app-card",
+        path: '',
         name: "appCard",
         component: () => import("@/views/app-card/index.vue"),
         meta: {
@@ -63,14 +62,13 @@ const routes: RouteRecordRaw[] = [
           appKey: AppKeyEnum.SIVIEW_BASE,
         },
       },
-    ]
+    ],
   },
   // 基座应用根路由 - 包含布局组件和动态子路由
   {
     path: BASE_APP_ROUTE_PREFIX,
     name: BASE_ROOT_NAME,
     component: () => import("@/layout/BaseLayout.vue"),
-    redirect: `${BASE_APP_ROUTE_PREFIX}/app-card`,
     meta: {
       title: "SiView",
       appKey: AppKeyEnum.SIVIEW_BASE,

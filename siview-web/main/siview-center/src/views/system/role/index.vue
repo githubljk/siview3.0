@@ -209,6 +209,7 @@ const columns: DataTableColumns<Role> = [
               {
                 size: 'small',
                 quaternary: true,
+                type: 'primary',
                 onClick: () => goToApiPage(row.id),
               },
               { default: () => 'API' }
