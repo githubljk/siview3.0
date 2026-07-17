@@ -103,7 +103,7 @@ import { AppstoreOutlined } from '@vicons/antd'
 import { useUserStore } from '@/store/modules/user'
 import { useAppCardStore } from '@/store/modules/appCard'
 import { useBranchPreview } from '@/hooks'
-import { loadOnClick } from '@/plugins/micro-frontend/microAppService'
+import { openChildAppInNewTab } from '@/utils/router-helper'
 import { AppBranchTypeEnum } from '@/enums'
 
 // ============================================
@@ -290,19 +290,13 @@ function handleCardClick(item: CardItem, index: number) {
   enterBranch(item)
 }
 
-async function enterBranch(item: CardItem) {
-  if (!item.url) {
-    window.$message?.warning(`分支 ${item.branchName} 缺少有效的入口地址`)
+/** 点击卡片：在新标签页打开子应用 */
+function enterBranch(item: CardItem) {
+  if (!item.appKey || !item.branchId) {
+    window.$message?.warning(`分支 ${item.branchName} 缺少有效的应用标识`)
     return
   }
-  await loadOnClick({
-    appKey: item.appKey,
-    rawBranchUrl: item.url,
-    // 进入子应用 project-card 路由：URL = /siview-base/<appKey>/project-card
-    // 子应用 router base = /siview-base/<appKey>，会 strip 出 /project-card 命中 ProjectCardRoute
-    // targetSubPath: '/project-card',
-    // targetSubPath: '/',
-  })
+  openChildAppInNewTab(item.appKey, item.branchId)
 }
 
 // 3D 倾斜

@@ -91,7 +91,7 @@ import {
   updateAppBranch,
   getAppBranchDetail,
 } from '@/api/system/app-branch'
-import { loadOnClick } from '@/plugins/micro-frontend/microAppService'
+import { openChildAppInNewTab } from '@/utils/router-helper'
 import { useMicroAppStoreWithOut } from '@/store/modules/microApp'
 import { buildBaseAppPath } from '@/utils/router-helper'
 import type { AppBranchListVO, AppBranchVO } from '/#/type/system/app'
@@ -243,20 +243,9 @@ async function loadData() {
   loading.value = true
   try {
     const { data } = await getAppBranchListByAppKey(currentAppKey.value)
-    debugger
     data?.branches?.forEach(item => ((item as AppBranchListVO).appName = data.appName))
     tableData.value = (data?.branches as AppBranchListVO[]) || []
-
-
-    // let filtered = data || []
-    // // 应用筛选（使用路由参数）
-    // if (currentAppKey.value) {
-    //   filtered = filtered.filter(item => item.appKey === currentAppKey.value)
-    // }
-
-    // tableData.value = filtered
   } catch (error) {
-    tableData.value =  []
     console.error('加载分支数据失败:', error)
     window.$message?.error('加载分支数据失败')
     tableData.value = []
@@ -344,61 +333,22 @@ async function toggleStatus(row: AppBranchListVO) {
   }
 }
 
-// async function handleEnterBranch(row: AppBranchListVO) {
-//   debugger
-//   const loadingKey = `${row.appKey}-${row.id}`
-//   enterLoadingMap.value[loadingKey] = true
-// debugger
-//   try {
-//     if (!row.url) {
-//       window.$message?.warning('该分支未配置入口地址')
-//       return
-//     }
-
-//     const success = await enterBranchMicroApp(
-//       {
-//         appKey: row.appKey,
-//         branchUrl: row.url,
-//         id: row.id,
-//         branchName: row.branchName,
-//       },
-//       vueApp,
-//       router
-//     )
-
-//     if (!success) {
-//       window.$message?.error('进入子应用失败')
-//     }
-//   } catch (error) {
-//     console.error('进入分支失败:', error)
-//     window.$message?.error('进入子应用失败')
-//   } finally {
-//     enterLoadingMap.value[loadingKey] = false
-//   }
-// }
-
-
-
-
-async function handleEnterBranch(row: AppBranchListVO) {
+/**
+ * 进入子应用 - 在新标签页打开
+ */
+function handleEnterBranch(row: AppBranchListVO) {
   const loadingKey = `${row.appKey}-${row.id}`
   enterLoadingMap.value[loadingKey] = true
   try {
-    if (!row.url) {
-      window.$message?.warning(`分支 ${row.branchName} 缺少有效的入口地址`)
+    if (!row.appKey || !row.branchKey) {
+      window.$message?.warning(`分支 ${row.branchName} 缺少有效的应用标识`)
       return
     }
 
-    // 同步缓存 app 信息，方便 service 在加载时拿到 appName/branches
+    // 同步缓存 app 信息，方便子应用加载时拿到 appName/branches
     microAppStore.addChildApp(row as any)
 
-    await loadOnClick({
-      appKey: row.appKey,
-      rawBranchUrl: row.url,
-      // 进入子应用 project-card 路由：URL = /siview-base/<appKey>/project-card
-      // 子应用 router base = /siview-base/<appKey>，会 strip 出 /project-card 命中 ProjectCardRoute
-      // targetSubPath: '/project-card',
-    })
+    openChildAppInNewTab(row.appKey, row.branchKey)
   } finally {
     enterLoadingMap.value[loadingKey] = false
   }

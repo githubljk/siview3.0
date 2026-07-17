@@ -9,6 +9,9 @@ import { BASE_APP_ROUTE_PREFIX } from '@/router/constant'
 /** 基座应用路径前缀 */
 const BASE_PATH = `/${AppKeyEnum.SIVIEW_BASE}`
 
+/** 分支登录路由路径前缀 */
+const BRANCH_LOGIN_PATH = '/login'
+
 /**
  * 构建基座应用路径
  * @param path 相对路径（如 '/system/role'）
@@ -80,4 +83,57 @@ export function extractRelativePath(fullPath: string): string {
     return fullPath.slice(BASE_PATH.length) || '/'
   }
   return fullPath
+}
+
+// ============================================================
+// 子应用新标签页打开
+// ============================================================
+
+/**
+ * 构建分支登录入口 URL
+ *
+ * 格式: {origin}/login/{appKey}/{branchKey}
+ *
+ * 新标签页打开后会命中 BranchLoginRoute，路由守卫检测到已登录则
+ * 自动调用 prepareBranchEntry 并重定向到 /siview-base/{appKey}/ 加载子应用。
+ *
+ * @param appKey 子应用标识
+ * @param branchKey 分支标识
+ * @returns 完整的分支登录 URL
+ */
+export function buildBranchEntryUrl(appKey: string, branchKey: string): string {
+  const { origin } = window.location
+  return `${origin}${BRANCH_LOGIN_PATH}/${appKey}/${branchKey}`
+}
+
+/**
+ * 在新浏览器标签页中打开子应用
+ *
+ * 通过分支登录路由进入，已登录时由路由守卫自动引导至子应用页面。
+ * 基座应用自身不通过此方式打开。
+ *
+ * @param appKey 子应用标识
+ * @param branchKey 分支标识
+ * @returns 打开成功返回 window 引用，被浏览器拦截则返回 null
+ */
+export function openChildAppInNewTab(appKey: string, branchKey: string): Window | null {
+  if (!appKey || !branchKey) {
+    window.$message?.warning('应用标识或分支标识缺失，无法打开子应用')
+    return null
+  }
+
+  // 基座应用不需要在新标签页打开
+  if (appKey === AppKeyEnum.SIVIEW_BASE) {
+    window.$message?.warning('基座应用无需在新页面打开')
+    return null
+  }
+
+  const url = buildBranchEntryUrl(appKey, branchKey)
+  const win = window.open(url, '_blank')
+
+  if (!win) {
+    window.$message?.warning('新标签页被浏览器拦截，请允许弹出窗口后重试')
+  }
+
+  return win
 }
